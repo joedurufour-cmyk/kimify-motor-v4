@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIMIFY MOTOR v4.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070f;--s1:#0c0c1a;--s2:#101020;--s3:#151530;
+  --br:#1a1a32;--br2:#2a2a50;
+  --acc:#e94560;--pur:#7c5cfc;--ok:#00c896;--gold:#f0a030;--cyan:#00c8e0;
+  --t1:#eeeef8;--t2:#6868a0;--t3:#2e2e50;
+  --r:.18s ease
+}
+body{background:var(--bg);color:var(--t1);font-family:-apple-system,'Segoe UI',sans-serif;font-size:13px;line-height:1.5;height:100vh;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--br2);border-radius:2px}
+.app{display:grid;grid-template-rows:44px 1fr;height:100vh}
+.body{display:grid;grid-template-columns:252px 1fr 356px;overflow:hidden;height:100%}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--br);background:var(--s1);gap:12px}
+.logo{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--t1)}
+.logo span{color:var(--acc)}
+.logo em{color:var(--t3);font-style:normal;font-size:9px;font-weight:400;letter-spacing:.06em}
+.hpills{display:flex;align-items:center;gap:8px}
+.pill{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.06em;border:1px solid}
+.pill-mode{background:rgba(233,69,96,.12);border-color:rgba(233,69,96,.3);color:var(--acc)}
+.pill-mode.pur{background:rgba(124,92,252,.12);border-color:rgba(124,92,252,.3);color:var(--pur)}
+.pill-mode.gold{background:rgba(240,160,48,.12);border-color:rgba(240,160,48,.35);color:var(--gold)}
+.pill-cnt{background:var(--s2);border-color:var(--br);color:var(--t2)}
+.hbtn{padding:4px 11px;border-radius:5px;font-size:11px;font-weight:600;background:var(--s2);border:1px solid var(--br);color:var(--t2);transition:all var(--r)}
+.hbtn:hover{border-color:var(--br2);color:var(--t1)}
+.sb{display:flex;flex-direction:column;border-right:1px solid var(--br);background:var(--s1);overflow:hidden}
+.sb-top{padding:10px;border-bottom:1px solid var(--br);flex-shrink:0}
+.sb-input{width:100%;background:var(--s2);border:1px solid var(--br);border-radius:5px;padding:6px 10px;color:var(--t1);font-size:11px;outline:none;transition:border-color var(--r)}
+.sb-input:focus{border-color:var(--br2)}
+.sb-input::placeholder{color:var(--t3)}
+.ftabs{display:flex;gap:3px;margin-top:7px;flex-wrap:wrap}
+.ftab{padding:3px 7px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);border:1px solid transparent;transition:all var(--r)}
+.ftab.on,.ftab:hover{background:var(--s3);border-color:var(--br2);color:var(--t1)}
+.sb-list{flex:1;overflow-y:auto;padding:4px}
+.ci{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:5px;cursor:pointer;transition:all var(--r);border:1px solid transparent}
+.ci:hover{background:var(--s2)}
+.ci.on{background:var(--s3);border-color:rgba(233,69,96,.25)}
+.cav{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800}
+.ci-info{flex:1;min-width:0}
+.ci-name{font-size:11px;font-weight:600;line-height:1.2}
+.ci-sub{font-size:10px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ubadge{font-size:9px;padding:1px 5px;border-radius:3px;font-weight:700;flex-shrink:0}
+.uDC{background:rgba(60,120,255,.15);color:#6090ff}
+.uMarvel{background:rgba(255,40,40,.15);color:#ff6060}
+.uAnime{background:rgba(233,69,96,.15);color:var(--acc)}
+.uGame{background:rgba(0,200,160,.15);color:#00c8a0}
+.ctrl{display:flex;flex-direction:column;border-right:1px solid var(--br);overflow:hidden}
+.tbar{display:flex;border-bottom:1px solid var(--br);background:var(--s1);flex-shrink:0}
+.tbtn{padding:11px 14px;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--t2);border-bottom:2px solid transparent;transition:all var(--r)}
+.tbtn:hover{color:var(--t1)}
+.tbtn.on{color:var(--t1);border-bottom-color:var(--acc)}
+.tpanel{display:none;flex:1;overflow-y:auto;padding:14px}
+.tpanel.on{display:block}
+.sec{margin-bottom:16px}
+.sec-h{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.sec-h::before{content:'';width:2px;height:9px;background:var(--acc);border-radius:1px}
+.sec-h.p::before{background:var(--pur)}
+.sec-h.gold::before{background:var(--gold)}
+.sec-h.cyan::before{background:var(--cyan)}
+.sdiv{height:1px;background:var(--br);margin:12px 0}
+.srow{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:5px;cursor:pointer;transition:all var(--r);border:1px solid transparent}
+.srow:hover{background:var(--s2)}
+.srow.on{background:var(--s3);border-color:rgba(233,69,96,.3)}
+.srow.fusion.on{background:rgba(124,92,252,.08);border-color:rgba(124,92,252,.35)}
+.srow.sig.on{background:rgba(240,160,48,.08);border-color:rgba(240,160,48,.4)}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--t3);flex-shrink:0;transition:background var(--r)}
+.srow.on .sdot{background:var(--acc)}
+.srow.fusion.on .sdot{background:var(--pur)}
+.srow.sig.on .sdot{background:var(--gold)}
+.sname{font-size:12px;font-weight:600}
+.sdesc{font-size:10px;color:var(--t2);margin-left:auto}
+.slrow{margin-bottom:13px}
+.slhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.sllabel{font-size:11px;font-weight:500;color:var(--t2)}
+.slval{font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:var(--s2);border:1px solid var(--br);color:var(--t1);min-width:36px;text-align:center}
+.slider{width:100%;height:3px;border-radius:2px;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--thumb-color,var(--acc));cursor:pointer;box-shadow:0 0 0 2px var(--bg);transition:transform var(--r)}
+.slider::-webkit-slider-thumb:hover{transform:scale(1.3)}
+.slticks{display:flex;justify-content:space-between;margin-top:4px}
+.sltick{font-size:9px;color:var(--t3)}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:3px}
+.oi{padding:5px 4px;border-radius:4px;text-align:center;font-size:10px;font-weight:500;color:var(--t2);background:var(--s2);border:1px solid var(--br);cursor:pointer;transition:all var(--r)}
+.oi:hover{border-color:var(--br2);color:var(--t1)}
+.oi.on{background:var(--s3);border-color:rgba(233,69,96,.4);color:var(--t1)}
+.oi-ico{font-size:11px;margin-bottom:1px}
+.out{display:flex;flex-direction:column;overflow:hidden}
+.charbar{padding:9px 14px;border-bottom:1px solid var(--br);display:none;align-items:center;gap:10px;flex-shrink:0}
+.charbar.vis{display:flex}
+.cb-name{font-size:12px;font-weight:700}
+.cb-sub{font-size:10px;color:var(--t2)}
+.cb-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.ctag{font-size:9px;padding:1px 6px;border-radius:3px;background:rgba(233,69,96,.1);color:var(--acc)}
+.pbox-wrap{padding:14px;border-bottom:1px solid var(--br);flex-shrink:0}
+.pbox-label{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.pbox{background:var(--bg);border:1px solid var(--br);border-radius:6px;padding:12px;font-family:'SF Mono','Cascadia Code','Courier New',monospace;font-size:10.5px;line-height:1.8;color:#8888b8;min-height:90px;max-height:160px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.cursor{display:inline-block;width:2px;height:.9em;background:var(--acc);animation:blink 1s step-end infinite;vertical-align:middle}
+@keyframes blink{50%{opacity:0}}
+.pparams{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pp{font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;background:rgba(233,69,96,.1);border:1px solid rgba(233,69,96,.2);color:var(--acc);font-family:'SF Mono',monospace;letter-spacing:.04em}
+.pacts{display:flex;gap:6px;margin-top:10px}
+.btn{padding:6px 13px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;transition:all var(--r);display:inline-flex;align-items:center;gap:4px}
+.btn-a{background:var(--acc);color:#fff}
+.btn-a:hover{background:#c8384f}
+.btn-d{background:var(--s2);border:1px solid var(--br);color:var(--t1)}
+.btn-d:hover{border-color:var(--br2)}
+.oscroll{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.shd{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hbar{display:flex;align-items:center;gap:4px}
+.ht{padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;color:var(--t3);cursor:pointer;transition:all var(--r)}
+.ht.on,.ht:hover{background:var(--s3);color:var(--t1)}
+.vitem,.hitem{background:var(--s1);border:1px solid var(--br);border-radius:5px;padding:8px 9px;display:flex;align-items:flex-start;gap:7px;transition:all var(--r)}
+.vitem:hover,.hitem:hover{border-color:var(--br2)}
+.vtext,.htext{flex:1;font-family:'SF Mono',monospace;font-size:9.5px;line-height:1.6;color:var(--t2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.htime{font-size:9px;color:var(--t3);white-space:nowrap;flex-shrink:0}
+.iacts{display:flex;gap:1px;flex-shrink:0}
+.ia{width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:10px;color:var(--t3);cursor:pointer;transition:all var(--r)}
+.ia:hover{background:var(--s2);color:var(--t1)}
+.ia.fav{color:gold}
+.ia.ok{color:var(--ok)}
+.empty{text-align:center;color:var(--t3);font-size:11px;padding:16px}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ok);color:#000;font-size:11px;font-weight:700;padding:7px 14px;border-radius:5px;transform:translateY(50px);opacity:0;transition:all .25s ease;z-index:999}
+.toast.show{transform:translateY(0);opacity:1}
+@media(max-width:900px){
+  body{overflow:auto;height:auto}
+  .app{height:auto;overflow:visible}
+  .body{grid-template-columns:1fr;overflow:visible}
+  .sb{max-height:200px;border-right:none;border-bottom:1px solid var(--br)}
+  .ctrl{border-right:none;border-bottom:1px solid var(--br)}
+  .out{min-height:400px}
+}
+</style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KIMIFY MOTOR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
+
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">KIMIFY <span>MOTOR</span> <sup style="font-size:8px;color:var(--t3);font-weight:400">v4.0</sup> <em>IMAGE LAB</em></div>
+  <div class="hpills">
+    <span class="pill pill-mode" id="modePill">ANIME</span>
+    <span class="pill pill-cnt"><strong id="charCount">155</strong> chars</span>
+    <span class="pill pill-cnt">History <strong id="hCount">0</strong></span>
+    <button class="hbtn" id="exportBtn">&#8595; Export</button>
+  </div>
+</header>
+<div class="body">
+
+<aside class="sb">
+  <div class="sb-top">
+    <input class="sb-input" id="charSearch" placeholder="Search characters&#8230;">
+    <div class="ftabs">
+      <button class="ftab on" data-f="All">All</button>
+      <button class="ftab" data-f="DC">DC</button>
+      <button class="ftab" data-f="Marvel">Marvel</button>
+      <button class="ftab" data-f="Anime">Anime</button>
+      <button class="ftab" data-f="Game">Game</button>
+    </div>
+  </div>
+  <div class="sb-list" id="charGrid"></div>
+</aside>
+
+<div class="ctrl">
+  <div class="tbar">
+    <button class="tbtn on" data-tab="style">Style</button>
+    <button class="tbtn" data-tab="params">Params</button>
+    <button class="tbtn" data-tab="scene">Scene</button>
+  </div>
+
+  <div class="tpanel on" id="tab-style">
+    <div class="sec">
+      <div class="sec-h">Base Styles</div>
+      <div id="styleList">
+        <div class="srow on" data-mode="ANIME"><div class="sdot"></div><div class="sname">ANIME</div><div class="sdesc">Clean painterly &middot; cel</div></div>
+        <div class="srow" data-mode="PHOTO"><div class="sdot"></div><div class="sname">PHOTO</div><div class="sdesc">Hyperrealistic &middot; film</div></div>
+        <div class="srow" data-mode="SHONEN"><div class="sdot"></div><div class="sname">SHONEN</div><div class="sdesc">Dynamic &middot; speed lines</div></div>
+        <div class="srow" data-mode="NEURAL"><div class="sdot"></div><div class="sname">NEURAL</div><div class="sdesc">IMAX &middot; hyperdetail</div></div>
+        <div class="srow" data-mode="DARKPRO"><div class="sdot"></div><div class="sname">DARK PRO</div><div class="sdesc">Noir &middot; cinematic shadow</div></div>
+        <div class="srow" data-mode="CGI3D"><div class="sdot"></div><div class="sname">CGI 3D</div><div class="sdesc">UE5 &middot; Octane ray trace</div></div>
+        <div class="srow" data-mode="PVCRESIN"><div class="sdot"></div><div class="sname">PVC RESIN</div><div class="sdesc">Collectible &middot; vinyl gloss</div></div>
+        <div class="srow" data-mode="GYBLY"><div class="sdot"></div><div class="sname">GYBLY</div><div class="sdesc">Anime face &middot; photo body</div></div>
+      </div>
+    </div>
+    <div class="sdiv"></div>
+    <div class="sec">
+      <div class="sec-h gold">&#9733; Kimify Signature</div>
+      <div id="sigList">
+        <div class="srow sig" data-mode="PAINTERLY"><div class="sdot"></div><div class="sname">PAINTERLY</div><div class="sdesc">Semi-real &middot; oil digital</div></div>
+        <div class="srow sig" data-mode="SCULPTED"><div class="sdot"></div><div class="sname">SCULPTED</div><div class="sdesc">Anatomy &middot; 3D volume</div></div>
+        <div class="srow sig" data-mode="CELSHADE"><div class="sdot"></div><div class="sname">PREMIUM CEL</div><div class="sdesc">Flat shadows &middot; sharp line</div></div>
+        <div class="srow sig" data-mode="WEBTOON"><div class="sdot"></div><div class="sname">WEBTOON</div><div class="sdesc">Pixiv &middot; Korean manhwa</div></div>
+      </div>
+    </div>
+    <div class="sdiv"></div>
+    <div class="sec">
+      <div class="sec-h p">Fusion Styles</div>
+      <div id="fusionList">
+        <div class="srow fusion" data-mode="F_ANIMECGI"><div class="sdot"></div><div class="sname">ANIME + CGI</div><div class="sdesc">Toon-shaded 3D</div></div>
+        <div class="srow fusion" data-mode="F_PVCREAL"><div class="sdot"></div><div class="sname">PVC + REAL</div><div class="sdesc">Figure in real env</div></div>
+        <div class="srow fusion" data-mode="F_GYBDARK"><div class="sdot"></div><div class="sname">GYBLY + DARK</div><div class="sdesc">Photo body &middot; noir</div></div>
+        <div class="srow fusion" data-mode="F_ANIMERESIN"><div class="sdot"></div><div class="sname">ANIME + RESIN</div><div class="sdesc">Cel-shaded vinyl</div></div>
+        <div class="srow fusion" data-mode="F_NEURALPVC"><div class="sdot"></div><div class="sname">NEURAL + PVC</div><div class="sdesc">Impossible plastic</div></div>
+        <div class="srow fusion" data-mode="F_CINEANIME"><div class="sdot"></div><div class="sname">CINE + ANIME</div><div class="sdesc">IMAX &middot; anime art</div></div>
+        <div class="srow fusion" data-mode="F_PAINTCGI"><div class="sdot"></div><div class="sname">PAINT + CGI</div><div class="sdesc">Oil texture &middot; 3D vol</div></div>
+        <div class="srow fusion" data-mode="F_SCULPTNOIR"><div class="sdot"></div><div class="sname">SCULPT + NOIR</div><div class="sdesc">Anatomy &middot; dark cine</div></div>
+        <div class="srow fusion" data-mode="F_CELNEURAL"><div class="sdot"></div><div class="sname">CEL + NEURAL</div><div class="sdesc">Impossible lineart</div></div>
+        <div class="srow fusion" data-mode="F_WEBTOONPHOTO"><div class="sdot"></div><div class="sname">WEBTOON + PHOTO</div><div class="sdesc">Manhwa &middot; photo color</div></div>
+        <div class="srow fusion" data-mode="F_DARKPAINTER"><div class="sdot"></div><div class="sname">DARK + PAINT</div><div class="sdesc">Noir oil masterpiece</div></div>
+        <div class="srow fusion" data-mode="F_NEONWEBTOON"><div class="sdot"></div><div class="sname">NEON + WEBTOON</div><div class="sdesc">Cyber &middot; manhwa lines</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpanel" id="tab-params">
+    <div class="sec">
+      <div class="sec-h">Physique Power</div>
+      <div class="slrow">
+        <div class="slhdr"><span class="sllabel">Level</span><span class="slval" id="muscVal">3</span></div>
+        <input type="range" class="slider" id="muscSlider" min="1" max="5" value="3">
+        <div class="slticks"><span class="sltick">Lean</span><span class="sltick">Athletic</span><span class="sltick">Defined</span><span class="sltick">Extreme</span><span class="sltick">Brutal</span></div>
+      </div>
+    </div>
+    <div class="sdiv"></div>
+    <div class="sec">
+      <div class="sec-h">Midjourney V8.1 Parameters</div>
+      <div class="slrow">
+        <div class="slhdr"><span class="sllabel">--stylize <em style="color:var(--t3);font-style:normal">0–1000</em></span><span class="slval" id="styVal">100</span></div>
+        <input type="range" class="slider" id="stySlider" min="0" max="1000" value="100" step="10">
+        <div class="slticks"><span class="sltick">0 raw</span><span class="sltick">250</span><span class="sltick">500</span><span class="sltick">750</span><span class="sltick">1000 art</span></div>
+      </div>
+      <div class="slrow">
+        <div class="slhdr"><span class="sllabel">--chaos <em style="color:var(--t3);font-style:normal">0–100</em></span><span class="slval" id="chaosVal">0</span></div>
+        <input type="range" class="slider" id="chaosSlider" min="0" max="100" value="0">
+        <div class="slticks"><span class="sltick">0 stable</span><span class="sltick">50</span><span class="sltick">100 wild</span></div>
+      </div>
+      <div class="slrow">
+        <div class="slhdr"><span class="sllabel">--weird <em style="color:var(--t3);font-style:normal">0–3000</em></span><span class="slval" id="weirdVal">0</span></div>
+        <input type="range" class="slider" id="weirdSlider" min="0" max="3000" value="0" step="50">
+        <div class="slticks"><span class="sltick">0 normal</span><span class="sltick">1500</span><span class="sltick">3000 surreal</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tpanel" id="tab-scene">
+    <div class="sec">
+      <div class="sec-h">Pose &amp; Framing</div>
+      <div class="ogrid">
+        <div class="oi on" data-g="pose" data-v="standing heroic full body confident"><div class="oi-ico">&#129485;</div>Standing</div>
+        <div class="oi" data-g="pose" data-v="dynamic crouching action low combat ready"><div class="oi-ico">&#129470;</div>Crouch</div>
+        <div class="oi" data-g="pose" data-v="walking forward powerful confident stride"><div class="oi-ico">&#128694;</div>Walk</div>
+        <div class="oi" data-g="pose" data-v="power stance arms wide energy charge aura blast"><div class="oi-ico">&#128165;</div>Power</div>
+        <div class="oi" data-g="pose" data-v="mid-air soaring leap flight cape flowing"><div class="oi-ico">&#129413;</div>Aerial</div>
+        <div class="oi" data-g="pose" data-v="extreme low angle upshot camera below knees looking up dramatic perspective"><div class="oi-ico">&#128247;</div>Upshot</div>
+        <div class="oi" data-g="pose" data-v="back turned over shoulder seductive glance three-quarter rear view"><div class="oi-ico">&#128064;</div>Over Shoulder</div>
+        <div class="oi" data-g="pose" data-v="seated throne dominant legs crossed commanding royal authority"><div class="oi-ico">&#128081;</div>Throne</div>
+        <div class="oi" data-g="pose" data-v="mid-strike active combat sequence weight forward aggressive attack"><div class="oi-ico">&#9876;</div>Combat</div>
+        <div class="oi" data-g="pose" data-v="pin-up glamour arch hip out one hand waist confident alluring curve"><div class="oi-ico">&#10024;</div>Pin-Up</div>
+        <div class="oi" data-g="pose" data-v="full sprint run dynamic motion speed blur intense focus"><div class="oi-ico">&#9889;</div>Sprint</div>
+        <div class="oi" data-g="pose" data-v="levitation floating energy gathering aura charging slow rise"><div class="oi-ico">&#127755;</div>Levitate</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-h cyan">Expression</div>
+      <div class="ogrid">
+        <div class="oi on" data-g="expr" data-v="commanding heroic presence dominant confidence"><div class="oi-ico">&#9876;</div>Heroic</div>
+        <div class="oi" data-g="expr" data-v="seductive alluring gaze confident intense sensuality heavy-lidded eyes"><div class="oi-ico">&#128064;</div>Seductive</div>
+        <div class="oi" data-g="expr" data-v="fierce battle-rage warrior gaze ablaze primal intensity"><div class="oi-ico">&#128293;</div>Fierce</div>
+        <div class="oi" data-g="expr" data-v="cold stoic mysterious unreadable power silent menace"><div class="oi-ico">&#127769;</div>Stoic</div>
+        <div class="oi" data-g="expr" data-v="playful wild bold charismatic smile untamed mischief energy"><div class="oi-ico">&#128516;</div>Playful</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">Clothing</div>
+      <div class="ogrid">
+        <div class="oi on" data-g="cloth" data-v="classic faithful superhero costume iconic design"><div class="oi-ico">&#129464;</div>Classic</div>
+        <div class="oi" data-g="cloth" data-v="casual modern streetwear superhero reimagined urban style"><div class="oi-ico">&#128085;</div>Casual</div>
+        <div class="oi" data-g="cloth" data-v="tactical military spec-ops combat outfit vest harness"><div class="oi-ico">&#128481;</div>Tactical</div>
+        <div class="oi" data-g="cloth" data-v="battle-damaged torn ripped worn-out costume scars"><div class="oi-ico">&#128293;</div>Battle</div>
+        <div class="oi" data-g="cloth" data-v="powered-up glowing energy aura emanating costume transformation"><div class="oi-ico">&#10024;</div>Power-Up</div>
+        <div class="oi" data-g="cloth" data-v="sleek form-fitting latex bodysuit second skin shiny material"><div class="oi-ico">&#127775;</div>Bodysuit</div>
+        <div class="oi" data-g="cloth" data-v="heavy plate armor fantasy warrior full metal suit pauldrons"><div class="oi-ico">&#128737;</div>Armor</div>
+        <div class="oi" data-g="cloth" data-v="athletic training sports bra compression shorts gym workout"><div class="oi-ico">&#127947;</div>Athletic</div>
+        <div class="oi" data-g="cloth" data-v="cyberpunk leather jacket corset harness futuristic tech accessories neon trim"><div class="oi-ico">&#9889;</div>Cyberpunk</div>
+        <div class="oi" data-g="cloth" data-v="regal royal ceremonial battle gown ornate crown warrior dress"><div class="oi-ico">&#128081;</div>Regal</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">Background</div>
+      <div class="ogrid">
+        <div class="oi on" data-g="bg" data-v="minimal clean gradient backdrop pure color"><div class="oi-ico">&#11035;</div>Minimal</div>
+        <div class="oi" data-g="bg" data-v="urban night cityscape rooftop skyscrapers lights below"><div class="oi-ico">&#127750;</div>Urban</div>
+        <div class="oi" data-g="bg" data-v="dramatic mountain landscape epic vistas stormy sky"><div class="oi-ico">&#127956;</div>Mountain</div>
+        <div class="oi" data-g="bg" data-v="futuristic tech lab holographic UI screens data streams"><div class="oi-ico">&#128300;</div>Tech Lab</div>
+        <div class="oi" data-g="bg" data-v="abstract energy vortex cosmic space nebula stars infinite"><div class="oi-ico">&#127744;</div>Cosmic</div>
+        <div class="oi" data-g="bg" data-v="ancient temple ruins overgrown moss mystical atmospheric fog"><div class="oi-ico">&#127981;</div>Ruins</div>
+        <div class="oi" data-g="bg" data-v="tropical beach ocean waves sunset golden sand paradise"><div class="oi-ico">&#127958;</div>Beach</div>
+        <div class="oi" data-g="bg" data-v="apocalyptic war-torn burning city rubble ember ash destruction"><div class="oi-ico">&#128165;</div>Apocalypse</div>
+        <div class="oi" data-g="bg" data-v="enchanted forest ethereal light through canopy mist magical glowing"><div class="oi-ico">&#127795;</div>Forest</div>
+        <div class="oi" data-g="bg" data-v="deep space station corridor sci-fi interior zero gravity metallic"><div class="oi-ico">&#128640;</div>Space Station</div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-h">Lighting</div>
+      <div class="ogrid">
+        <div class="oi" data-g="light" data-v="dramatic hard rim lighting deep contrast shadows chiaroscuro"><div class="oi-ico">&#127763;</div>Dramatic</div>
+        <div class="oi on" data-g="light" data-v="soft diffused studio lighting even fill light professional"><div class="oi-ico">&#9729;</div>Soft Studio</div>
+        <div class="oi" data-g="light" data-v="golden hour warm sunlight lens flare bokeh cinematic"><div class="oi-ico">&#127749;</div>Golden Hour</div>
+        <div class="oi" data-g="light" data-v="neon cyberpunk vibrant colored accent lighting pink blue purple"><div class="oi-ico">&#128156;</div>Neon</div>
+        <div class="oi" data-g="light" data-v="bioluminescent ethereal glowing radiance mystical particle light"><div class="oi-ico">&#127775;</div>Bio Glow</div>
+        <div class="oi" data-g="light" data-v="cinematic backlight silhouette strong rim glow halo outline dark front"><div class="oi-ico">&#9728;</div>Backlit</div>
+        <div class="oi" data-g="light" data-v="dense atmospheric fog volumetric haze moody depth smoke diffusion"><div class="oi-ico">&#127787;</div>Fog</div>
+        <div class="oi" data-g="light" data-v="dynamic RGB tri-color split light red blue green prism effect"><div class="oi-ico">&#127752;</div>RGB Split</div>
+        <div class="oi" data-g="light" data-v="firelight amber warm flame dancing shadows ember glow dramatic close"><div class="oi-ico">&#128293;</div>Firelight</div>
+        <div class="oi" data-g="light" data-v="full body power glow supernatural energy emanating from within skin aura charge"><div class="oi-ico">&#9889;</div>Power Aura</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="out">
+  <div class="charbar" id="charbar">
+    <div class="cav" id="cbAv" style="width:30px;height:30px;font-size:12px"></div>
+    <div>
+      <div class="cb-name" id="cbName"></div>
+      <div class="cb-sub" id="cbSub"></div>
+      <div class="cb-tags" id="cbTags"></div>
+    </div>
+  </div>
+  <div class="pbox-wrap">
+    <div class="pbox-label">Generated Prompt</div>
+    <div class="pbox" id="pbox"><span style="color:var(--t3)">Select a character to begin&#8230;</span></div>
+    <div class="pparams" id="pparams"></div>
+    <div class="pacts">
+      <button class="btn btn-a" id="varBtn">&#9889; 5 Variants</button>
+      <button class="btn btn-d" id="copyBtn">&#8966; Copy</button>
+    </div>
+  </div>
+  <div class="oscroll" id="outScroll">
+    <div id="varSec" style="display:none">
+      <div class="shd">Variants</div>
+      <div id="varList"></div>
+    </div>
+    <div>
+      <div class="shd">
+        <span>History</span>
+        <div class="hbar">
+          <span class="ht on" id="htAll">All</span>
+          <span class="ht" id="htFav">&#9733; Favs</span>
+          <button class="hbtn" style="font-size:9px;padding:2px 7px" id="clearBtn">Clear</button>
+        </div>
+      </div>
+      <div id="histList"><div class="empty">No prompts yet</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var CHARS=[
+// ── DC (40) ──────────────────────────────────────────────────────────────
+{id:"batgirl",n:"Batgirl",s:"Cassandra Cain",u:"DC",c:["black","red"],e:"bat symbol",p:"Cassandra Cain Batgirl, short black hair, intense blue eyes, lithe powerful figure",t:["tactical","martial arts","stealth"]},
+{id:"supergirl",n:"Supergirl",s:"Kara Zor-El",u:"DC",c:["blue","red","gold"],e:"S-shield",p:"Supergirl Kara Zor-El, long flowing blonde hair, bright blue eyes, Kryptonian power",t:["flying","powerhouse","alien"]},
+{id:"wonderwoman",n:"Wonder Woman",s:"Diana Prince",u:"DC",c:["red","gold","blue"],e:"golden eagle emblem",p:"Wonder Woman Diana Prince, long dark wavy hair, piercing blue eyes, Amazonian warrior",t:["warrior","mythology","leader"]},
+{id:"flash_f",n:"The Flash",s:"Jesse Quick",u:"DC",c:["red","gold"],e:"lightning bolt",p:"Female Flash Jesse Quick, dark curly hair, green eyes, speed force aura",t:["speed","energy"]},
+{id:"greenlantern",n:"Green Lantern",s:"Jessica Cruz",u:"DC",c:["green","black"],e:"power ring construct",p:"Jessica Cruz Green Lantern, dark hair, bright green eyes, power ring glowing",t:["constructs","space","willpower"]},
+{id:"mera",n:"Mera",s:"Queen of Atlantis",u:"DC",c:["green","orange"],e:"trident",p:"Mera Queen of Atlantis, long flowing red hair, sea-green eyes, voluptuous powerful physique",t:["water","royalty","magic"]},
+{id:"cyborgirl",n:"Cyborgirl",s:"Tech Hybrid",u:"DC",c:["silver","red"],e:"circuit emblem",p:"Cyborgirl, metallic silver skin panels, glowing red eyes, cybernetic enhancements",t:["tech","cybernetic","hacker"]},
+{id:"robin_f",n:"Robin",s:"Carrie Kelley",u:"DC",c:["red","green","yellow"],e:"R emblem",p:"Carrie Kelley Robin, short red hair, green eyes, acrobatic sidekick",t:["sidekick","acrobatic","young"]},
+{id:"nightwing_f",n:"Nightwing",s:"Female",u:"DC",c:["black","blue"],e:"nightbird wing",p:"Female Nightwing, long black hair, striking blue eyes, sleek athletic build",t:["acrobat","leader"]},
+{id:"batwoman",n:"Batwoman",s:"Kate Kane",u:"DC",c:["black","red"],e:"bat symbol",p:"Batwoman Kate Kane, short red hair, pale green eyes, military bearing",t:["military","detective"]},
+{id:"harley",n:"Harley Quinn",s:"Harleen Quinzel",u:"DC",c:["red","black","blue"],e:"diamond",p:"Harley Quinn, blonde pigtails red and black tips, vivid blue eyes, chaotic energy, curvy playful figure",t:["chaotic","gymnast"]},
+{id:"poisonivy",n:"Poison Ivy",s:"Pamela Isley",u:"DC",c:["green"],e:"leaf vine",p:"Poison Ivy Pamela Isley, long flowing red hair, luminous green eyes, voluptuous seductive figure",t:["nature","seduction"]},
+{id:"catwoman",n:"Catwoman",s:"Selina Kyle",u:"DC",c:["black"],e:"cat claw mark",p:"Catwoman Selina Kyle, sleek black hair, feline green eyes, lithe seductive athletic figure",t:["thief","agile"]},
+{id:"missmartian",n:"Miss Martian",s:"M'gann M'orzz",u:"DC",c:["green","white"],e:"X chest emblem",p:"Miss Martian, green skin, striking red hair, alien telepath slender figure",t:["alien","telepath"]},
+{id:"arrowette",n:"Arrowette",s:"Artemis Crock",u:"DC",c:["green","white"],e:"arrow",p:"Arrowette Artemis Crock, long blonde hair, blue eyes, skilled archer",t:["archer","skilled"]},
+{id:"marymarvel",n:"Mary Marvel",s:"Mary Batson",u:"DC",c:["red","gold"],e:"lightning bolt",p:"Mary Marvel, flowing black hair, bright blue eyes, pure Shazam divine power",t:["magic","shazam"]},
+{id:"blackcanary",n:"Black Canary",s:"Dinah Lance",u:"DC",c:["black","yellow"],e:"canary silhouette",p:"Black Canary Dinah Lance, blonde hair in ponytail, blue eyes, martial artist, athletic toned figure",t:["sonic","martial arts"]},
+{id:"zatanna",n:"Zatanna",s:"Zatanna Zatara",u:"DC",c:["black","white"],e:"Z",p:"Zatanna Zatara, long black hair, blue eyes, stage magician, elegant mysterious figure",t:["magic","stage"]},
+{id:"raven",n:"Raven",s:"Rachel Roth",u:"DC",c:["blue","purple","black"],e:"soul-self gem",p:"Raven Rachel Roth, straight purple hair, dark violet eyes, slender mysterious figure",t:["demon","dark magic"]},
+{id:"stargirl",n:"Stargirl",s:"Courtney Whitmore",u:"DC",c:["blue","gold","red"],e:"cosmic staff",p:"Stargirl Courtney Whitmore, long blonde hair, blue eyes, cosmic staff, radiant athletic figure",t:["cosmic","legacy"]},
+{id:"powergirl",n:"Power Girl",s:"Karen Starr",u:"DC",c:["white","blue","red"],e:"P chest symbol",p:"Power Girl Karen Starr, short blonde hair, confident blue eyes, Kryptonian, voluptuous extremely powerful physique",t:["powerhouse","kryptonian","blonde"]},
+{id:"starfire",n:"Starfire",s:"Princess Koriand'r",u:"DC",c:["orange","purple","gold"],e:"star bolt",p:"Princess Koriand'r Starfire, very long fiery orange hair, glowing green eyes, orange alien skin, statuesque voluptuous figure",t:["alien","flying","energy"]},
+{id:"hawkgirl",n:"Hawkgirl",s:"Shayera Hol",u:"DC",c:["orange","gold","brown"],e:"hawk wings",p:"Hawkgirl Shayera Hol, auburn hair, amber eyes, large golden hawk wings, powerful winged warrior",t:["wings","mace","warrior"]},
+{id:"bigbarda",n:"Big Barda",s:"New God Warrior",u:"DC",c:["blue","red","gold"],e:"Apokolips omega",p:"Big Barda New God, long black hair, imposing jaw, extremely tall and muscular powerful figure",t:["new god","warrior","powerful"]},
+{id:"donnnatroy",n:"Wonder Girl",s:"Donna Troy",u:"DC",c:["red","gold","black"],e:"silver bracers",p:"Donna Troy Wonder Girl, long dark hair, warm brown eyes, Amazon warrior powerful athletic figure",t:["amazon","warrior","titan"]},
+{id:"huntress",n:"Huntress",s:"Helena Bertinelli",u:"DC",c:["purple","black"],e:"crossbow",p:"Huntress Helena Bertinelli, long dark hair, intense dark eyes, vigilante crossbow, fierce athletic figure",t:["vigilante","crossbow","italian"]},
+{id:"vixen",n:"Vixen",s:"Mari McCabe",u:"DC",c:["orange","gold","brown"],e:"Tantu Totem",p:"Vixen Mari McCabe, dark brown hair, amber eyes, animal powers, stunning athletic model figure",t:["animal","totem","model"]},
+{id:"katana",n:"Katana",s:"Tatsu Yamashiro",u:"DC",c:["red","black","gold"],e:"Soultaker sword",p:"Katana Tatsu Yamashiro, straight black hair, dark eyes, Japanese samurai, lean precise figure",t:["samurai","sword","japanese"]},
+{id:"jade_dc",n:"Jade",s:"Jennie-Lynn Hayden",u:"DC",c:["green","black"],e:"green energy aura",p:"Jade Jennie-Lynn Hayden, long dark hair, bright green eyes, green energy constructs, slender athletic figure",t:["energy","constructs","legacy"]},
+{id:"fire_dc",n:"Fire",s:"Beatriz da Costa",u:"DC",c:["green"],e:"green flame",p:"Fire Beatriz da Costa, long green hair, green eyes, Brazilian, green flame transformation, curvy fiery figure",t:["fire","brazilian","energy"]},
+{id:"maxima_dc",n:"Maxima",s:"Almeracian Queen",u:"DC",c:["red","gold","silver"],e:"royal crest",p:"Maxima Almeracian Queen, long red hair, red eyes, alien warrior queen, powerful imposing regal physique",t:["alien","queen","powerful"]},
+{id:"ladyshiva",n:"Lady Shiva",s:"Sandra Woosan",u:"DC",c:["red","black"],e:"lotus",p:"Lady Shiva Sandra Woosan, long black hair, dark eyes, world's deadliest martial artist, lean lethal figure",t:["martial arts","assassin","deadly"]},
+{id:"knockout_dc",n:"Knockout",s:"New God",u:"DC",c:["red","gold"],e:"Apokolips crest",p:"Knockout New God female, long red hair, green eyes, incredibly powerful muscular voluptuous Apokolips warrior",t:["new god","powerful","warrior"]},
+{id:"blackalice",n:"Black Alice",s:"Lori Zechlin",u:"DC",c:["black","purple","gold"],e:"mystic rune",p:"Black Alice, dyed black hair purple streaks, dark eyes, magic thief, goth attractive figure",t:["magic","goth","power theft"]},
+{id:"plastique",n:"Plastique",s:"Bette Sans Souci",u:"DC",c:["green","red"],e:"explosion",p:"Plastique Bette Sans Souci, long auburn hair, blue eyes, explosives expert, athletic military figure",t:["explosives","military","french-canadian"]},
+{id:"grace_dc",n:"Grace Choi",s:"Half Amazon",u:"DC",c:["gold","brown","black"],e:"power fist",p:"Grace Choi half Amazon, long dark hair, amber eyes, incredibly muscular tall powerful figure",t:["amazon","powerful","bouncer"]},
+{id:"empress_dc",n:"Empress",s:"Anita Fite",u:"DC",c:["gold","black"],e:"voodoo doll",p:"Empress Anita Fite, long dark hair, brown eyes, voodoo magic user, athletic agile figure",t:["voodoo","magic","young"]},
+{id:"cassandra_sw",n:"Wonder Girl II",s:"Cassandra Sandsmark",u:"DC",c:["blue","gold","red"],e:"Wonder Woman emblem",p:"Cassandra Sandsmark Wonder Girl, wavy blonde hair, blue eyes, Zeus's daughter demigod, powerful divine figure",t:["demigod","zeus","amazon"]},
+{id:"super_woman",n:"Superwoman",s:"Lois Lane",u:"DC",c:["red","gold","blue"],e:"S-shield variant",p:"Superwoman Lois Lane, dark hair, blue eyes, powerful confident journalist-hero figure",t:["kryptonite","power","journalist"]},
+{id:"dove_dc",n:"Dove",s:"Dawn Granger",u:"DC",c:["white","blue"],e:"dove wings",p:"Dawn Granger Dove, long blonde hair, blue eyes, avatar of peace, ethereal graceful figure",t:["peace","avatar","wings"]},
+// ── Marvel (45) ──────────────────────────────────────────────────────────
+{id:"spidergwen",n:"Spider-Gwen",s:"Gwen Stacy",u:"Marvel",c:["white","black","pink"],e:"spider",p:"Spider-Gwen Gwen Stacy, shoulder-length blonde hair, blue eyes, graceful athletic figure",t:["spider","drummer"]},
+{id:"americandream",n:"American Dream",s:"Peggy Carter",u:"Marvel",c:["blue","red","white"],e:"star shield",p:"American Dream Peggy Carter, short blonde hair, determined blue eyes, athletic heroic figure",t:["legacy","shield"]},
+{id:"rescue",n:"Rescue",s:"Pepper Potts",u:"Marvel",c:["red","gold"],e:"arc reactor",p:"Rescue Pepper Potts, long red hair, blue eyes, Iron Man armor, elegant powerful figure",t:["tech","armor"]},
+{id:"thor_jane",n:"Thor",s:"Jane Foster",u:"Marvel",c:["red","silver","gold"],e:"Mjolnir",p:"Jane Foster Thor Mighty, long flowing blonde hair, blue eyes, worthy Mjolnir bearer, divine powerful physique",t:["worthy","hammer"]},
+{id:"shehulk",n:"She-Hulk",s:"Jennifer Walters",u:"Marvel",c:["green"],e:"gamma symbol",p:"She-Hulk Jennifer Walters, long green hair, green eyes, extremely muscular powerful green figure",t:["lawyer","gamma"]},
+{id:"shuri",n:"Black Panther",s:"Shuri",u:"Marvel",c:["black","purple"],e:"panther",p:"Shuri Black Panther, natural black hair, dark eyes, Vibranium suit tech genius, athletic royal figure",t:["tech","princess"]},
+{id:"clea",n:"Clea",s:"Dark Dimension",u:"Marvel",c:["blue","white"],e:"Eye of Agamotto",p:"Clea Dark Dimension, long silver-white hair, violet eyes, sorceress, slender mystical figure",t:["magic","dark dimension"]},
+{id:"wasp",n:"Wasp",s:"Hope van Dyne",u:"Marvel",c:["red","yellow","black"],e:"wasp wings",p:"Wasp Hope van Dyne, dark brown hair, brown eyes, size-changing fighter, sleek athletic figure",t:["size-changing","tech"]},
+{id:"x23",n:"X-23",s:"Laura Kinney",u:"Marvel",c:["yellow","blue"],e:"adamantium claws",p:"X-23 Laura Kinney, straight black hair, intense green eyes, adamantium claws, lean powerful predatory figure",t:["claws","healing"]},
+{id:"ladydeadpool",n:"Lady Deadpool",s:"Wanda Wilson",u:"Marvel",c:["red","black"],e:"deadpool symbol",p:"Lady Deadpool Wanda Wilson, red black suit, dual katanas, masked, athletic combat figure",t:["chaotic","katanas"]},
+{id:"rogue",n:"Rogue",s:"Anna Marie",u:"Marvel",c:["green","yellow","white"],e:"gloves",p:"Rogue Anna Marie, brown hair with white streak, green eyes, curvy powerful figure",t:["absorption","southern"]},
+{id:"jeangrey",n:"Phoenix",s:"Jean Grey",u:"Marvel",c:["green","gold","red"],e:"phoenix raptor",p:"Jean Grey Phoenix, long flowing red hair, bright green eyes, cosmic phoenix fire aura, powerful graceful figure",t:["telepath","phoenix"]},
+{id:"elektra",n:"Elektra",s:"Natchios",u:"Marvel",c:["red"],e:"twin sai",p:"Elektra Natchios, long straight black hair, dark eyes, red ninja, incredibly fit deadly figure",t:["assassin","ninja"]},
+{id:"punisher_f",n:"Punisher",s:"Lynn Michaels",u:"Marvel",c:["black","white"],e:"skull",p:"Lynn Michaels Punisher, short blonde hair, blue eyes, skull emblem vigilante, tough muscular figure",t:["vigilante","arsenal"]},
+{id:"ghostrider_f",n:"Ghost Rider",s:"Alejandra Jones",u:"Marvel",c:["black","orange"],e:"flaming skull",p:"Alejandra Jones Ghost Rider, black hair, fiery eyes, flaming skull supernatural, powerful figure",t:["fire","vengeance"]},
+{id:"ardina",n:"Silver Surfer",s:"Ardina",u:"Marvel",c:["silver","gold"],e:"cosmic surfboard",p:"Ardina Silver Surfer female, silver metallic skin, cosmic glowing white eyes, sleek cosmic figure",t:["cosmic","space"]},
+{id:"namora",n:"Namora",s:"Atlantean",u:"Marvel",c:["green","blue"],e:"ankle wings",p:"Namora Atlantean, long blonde hair, bright green eyes, ankle wings, powerful aquatic warrior physique",t:["atlantean","warrior"]},
+{id:"viv",n:"Viv Vision",s:"Android",u:"Marvel",c:["green","red"],e:"mind gem",p:"Viv Vision android, synthetic green skin, mind gem forehead, slender synthetic figure",t:["android","synthetic"]},
+{id:"katebishop",n:"Hawkeye",s:"Kate Bishop",u:"Marvel",c:["purple","black"],e:"H emblem",p:"Kate Bishop Hawkeye, long dark hair, brown eyes, purple archer, athletic confident figure",t:["archer","young"]},
+{id:"scarletwitch",n:"Scarlet Witch",s:"Wanda Maximoff",u:"Marvel",c:["red","scarlet"],e:"chaos hex",p:"Scarlet Witch Wanda Maximoff, long auburn hair, green eyes, chaos magic reality warper, curvaceous powerful figure",t:["magic","chaos"]},
+{id:"storm",n:"Storm",s:"Ororo Munroe",u:"Marvel",c:["white","blue","silver"],e:"lightning bolt",p:"Storm Ororo Munroe, long flowing white hair, striking white eyes, African weather goddess, statuesque beautiful powerful figure",t:["weather","mutant","goddess"]},
+{id:"psylocke",n:"Psylocke",s:"Betsy Braddock",u:"Marvel",c:["purple","blue"],e:"psychic blade",p:"Psylocke Betsy Braddock, long straight purple hair, violet eyes, psychic blade ninja, extremely lean athletic perfect physique",t:["psychic","ninja","mutant"]},
+{id:"spiderwoman",n:"Spider-Woman",s:"Jessica Drew",u:"Marvel",c:["red","yellow","black"],e:"spider",p:"Spider-Woman Jessica Drew, long dark hair, green eyes, red spider suit, voluptuous athletic figure",t:["spider","hydra","spy"]},
+{id:"blackcat",n:"Black Cat",s:"Felicia Hardy",u:"Marvel",c:["white","black","silver"],e:"cat paw",p:"Black Cat Felicia Hardy, long silver-white hair, green eyes, cat burglar, voluptuous seductive athletic figure",t:["thief","luck","feline"]},
+{id:"captainmarvel",n:"Captain Marvel",s:"Carol Danvers",u:"Marvel",c:["blue","red","gold"],e:"star emblem",p:"Captain Marvel Carol Danvers, short blonde hair, blue eyes, binary energy powers, powerful muscular heroic figure",t:["binary","military","cosmic"]},
+{id:"invisiblewoman",n:"Invisible Woman",s:"Sue Storm",u:"Marvel",c:["blue","white","silver"],e:"4 emblem",p:"Invisible Woman Sue Storm, long blonde hair, blue eyes, force fields, elegant powerful athletic figure",t:["force fields","invisible","fantastic"]},
+{id:"msmarvel_k",n:"Ms. Marvel",s:"Kamala Khan",u:"Marvel",c:["red","blue","gold"],e:"lightning bolt",p:"Ms. Marvel Kamala Khan, long dark hair, brown eyes, embiggen morphic powers, youthful athletic figure",t:["morphic","fangirl","inhuman"]},
+{id:"gamora",n:"Gamora",s:"Deadliest Woman",u:"Marvel",c:["green","black"],e:"sword",p:"Gamora daughter of Thanos, dark green skin, dark hair, golden eyes, deadliest woman in galaxy, lean lethal powerful figure",t:["assassin","space","guardian"]},
+{id:"nebula_m",n:"Nebula",s:"Cybernetic Warrior",u:"Marvel",c:["blue","silver","black"],e:"cybernetic implants",p:"Nebula, blue cybernetic skin, metallic implants, digital eye, lean cybernetic warrior figure",t:["cybernetic","space","guardian"]},
+{id:"valkyrie_m",n:"Valkyrie",s:"Brunhilde",u:"Marvel",c:["gold","blue","silver"],e:"Asgardian wings",p:"Valkyrie Brunhilde, long blonde hair, blue eyes, Asgardian warrior, tall powerfully built figure",t:["asgard","warrior","wings"]},
+{id:"hela_m",n:"Hela",s:"Goddess of Death",u:"Marvel",c:["black","green","gold"],e:"Helhiem crown",p:"Hela Goddess of Death, long black hair, piercing green eyes, antler crown, extremely tall powerful goddess figure",t:["death","asgard","goddess"]},
+{id:"domino_m",n:"Domino",s:"Neena Thurman",u:"Marvel",c:["white","black"],e:"black eye mark",p:"Domino Neena Thurman, black hair, pale skin, black eye marking, luck mutant mercenary, athletic figure",t:["luck","mercenary","x-force"]},
+{id:"dazzler_m",n:"Dazzler",s:"Alison Blaire",u:"Marvel",c:["silver","pink","white"],e:"light prism",p:"Dazzler Alison Blaire, long blonde hair, blue eyes, light-based mutant pop star, glamorous athletic figure",t:["light","music","mutant"]},
+{id:"jubilee_m",n:"Jubilee",s:"Jubilation Lee",u:"Marvel",c:["yellow","pink","black"],e:"fireworks",p:"Jubilee Jubilation Lee, long black hair, brown eyes, fireworks plasma mutant, youthful energetic figure",t:["fireworks","mutant","young"]},
+{id:"polaris_m",n:"Polaris",s:"Lorna Dane",u:"Marvel",c:["green","silver"],e:"magnetism field",p:"Polaris Lorna Dane, long flowing green hair, green eyes, daughter of Magneto, magnetic powers, athletic powerful figure",t:["magnetism","mutant","magneto"]},
+{id:"silversable",n:"Silver Sable",s:"Symkarian",u:"Marvel",c:["silver","white","black"],e:"silver spider",p:"Silver Sable, long silver hair, grey eyes, Symkarian mercenary leader, athletic precise deadly figure",t:["mercenary","leader","symkaria"]},
+{id:"typhoiddmary",n:"Typhoid Mary",s:"Mary Walker",u:"Marvel",c:["red","black","white"],e:"split face",p:"Typhoid Mary Walker, wild red hair, heterochromatic eyes, pyrokinetic split personality, dangerous powerful figure",t:["psychic","fire","split personality"]},
+{id:"moonstone_m",n:"Moonstone",s:"Karla Sofen",u:"Marvel",c:["silver","white","gold"],e:"moonstone gem",p:"Moonstone Karla Sofen, long blonde hair, blue eyes, moonstone gem chest, energy powers, voluptuous powerful figure",t:["moonstone","energy","psychologist"]},
+{id:"spectrum_m",n:"Spectrum",s:"Monica Rambeau",u:"Marvel",c:["white","gold","rainbow"],e:"spectrum light",p:"Spectrum Monica Rambeau, short dark hair, brown eyes, light spectrum energy form, athletic powerful figure",t:["light","energy","captain"]},
+{id:"firestar_m",n:"Firestar",s:"Angelica Jones",u:"Marvel",c:["orange","red","white"],e:"microwave flame",p:"Firestar Angelica Jones, long red hair, blue eyes, microwave radiation fire power, athletic glowing figure",t:["fire","mutant","microwave"]},
+{id:"nicomminoru",n:"Nico Minoru",s:"Staff of One",u:"Marvel",c:["black","red"],e:"staff of one",p:"Nico Minoru, long black hair, dark eyes, staff of one from blood, goth punk style, athletic magical figure",t:["magic","runaways","staff"]},
+{id:"whitetiger_m",n:"White Tiger",s:"Ava Ayala",u:"Marvel",c:["white","black"],e:"white tiger amulet",p:"White Tiger Ava Ayala, dark hair, brown eyes, white tiger amulet martial artist, lean powerful athletic figure",t:["tiger","martial arts","amulet"]},
+{id:"mistyknght",n:"Misty Knight",s:"Mercedes Knight",u:"Marvel",c:["silver","black","red"],e:"bionic arm",p:"Misty Knight Mercedes Knight, natural dark afro, brown eyes, silver bionic arm detective, powerful athletic figure",t:["bionic","detective","martial arts"]},
+{id:"medusa_m",n:"Medusa",s:"Inhuman Queen",u:"Marvel",c:["red","gold","purple"],e:"Inhuman crest",p:"Medusa Inhuman Queen, long extraordinarily red living prehensile hair, violet eyes, regal powerful figure",t:["inhumans","queen","living hair"]},
+{id:"silk_m",n:"Silk",s:"Cindy Moon",u:"Marvel",c:["white","black","red"],e:"spider",p:"Silk Cindy Moon, long straight black hair, brown eyes, organic silk webbing, athletic graceful figure",t:["spider","silk","korean"]},
+// ── Anime (45) ────────────────────────────────────────────────────────────
+{id:"sailormoon",n:"Sailor Moon",s:"Usagi Tsukino",u:"Anime",c:["white","blue","red","gold"],e:"moon crescent",p:"Sailor Moon Usagi Tsukino, twin very long blonde tails, blue eyes, magical girl, graceful feminine figure",t:["magical girl","moon"]},
+{id:"mikasa",n:"Mikasa Ackerman",s:"Scout",u:"Anime",c:["gray","green"],e:"wings of freedom",p:"Mikasa Ackerman Survey Corps, short black hair, gray eyes, compact powerful warrior figure",t:["soldier","titan"]},
+{id:"motoko",n:"Motoko Kusanagi",s:"Major",u:"Anime",c:["purple","black"],e:"Section 9",p:"Motoko Kusanagi Major Ghost in the Shell, short purple hair, red eyes, full prosthetic body, perfect synthetic athletic figure",t:["cyborg","hacker"]},
+{id:"revy",n:"Revy",s:"Two Hands",u:"Anime",c:["black","orange"],e:"tribal tattoo",p:"Revy Two Hands, black hair, brown eyes, tribal arm tattoo, dual pistols, toned mercenary figure",t:["mercenary","pistols"]},
+{id:"saber",n:"Saber",s:"Artoria Pendragon",u:"Anime",c:["blue","silver","gold"],e:"Excalibur",p:"Saber Artoria Pendragon, blonde hair tied back, green eyes, plate armor king, dignified powerful figure",t:["knight","king"]},
+{id:"ryuko",n:"Ryuko Matoi",s:"Transfer Student",u:"Anime",c:["black","red"],e:"scissor blade",p:"Ryuko Matoi Kill la Kill, black hair with red streak, blue eyes, Senketsu sailor fuku, fierce athletic figure",t:["revenge","scissor blade"]},
+{id:"zerotwo",n:"Zero Two",s:"Code:002",u:"Anime",c:["red","white","pink"],e:"pink horns",p:"Zero Two Darling in the FranXX, long pink hair, red eyes, pink horns, pilot suit, tall seductive powerful figure",t:["demon","pilot"]},
+{id:"asuka",n:"Asuka Langley",s:"Evangelion",u:"Anime",c:["red","orange"],e:"02 plug suit",p:"Asuka Langley Soryu Evangelion, auburn-red hair, blue eyes, Eva Unit 02 red plug suit, fierce athletic figure",t:["pilot","pride"]},
+{id:"power_csm",n:"Power",s:"Blood Fiend",u:"Anime",c:["blonde","red"],e:"blood devil",p:"Power Blood Fiend Chainsaw Man, long blonde hair, crimson red eyes, devil horns, chaotic curvaceous figure",t:["blood","devil"]},
+{id:"makima",n:"Makima",s:"Control Devil",u:"Anime",c:["red","black"],e:"control rings",p:"Makima Control Devil Chainsaw Man, long red hair, golden ring eyes, composed elegant, curvaceous controlled figure",t:["control","manipulation"]},
+{id:"yor",n:"Yor Forger",s:"Thorn Princess",u:"Anime",c:["black","red"],e:"thorn crown",p:"Yor Forger Thorn Princess Spy x Family, long black hair, ruby red eyes, elegant deadly assassin, tall curvaceous figure",t:["assassin","mother"]},
+{id:"tsunade",n:"Tsunade",s:"Fifth Hokage",u:"Anime",c:["green","white"],e:"diamond mark",p:"Tsunade Fifth Hokage Naruto, long blonde hair, brown eyes, diamond forehead mark, voluptuous powerful Sannin",t:["medical","strength"]},
+{id:"erza",n:"Erza Scarlet",s:"Titania",u:"Anime",c:["red","silver"],e:"fairy tail mark",p:"Erza Scarlet Titania Fairy Tail, long scarlet red hair, brown eyes, requip armor magic, powerful warrior figure",t:["requip","fairy tail"]},
+{id:"nami",n:"Nami",s:"Navigator",u:"Anime",c:["orange","blue"],e:"tangerine",p:"Nami Navigator One Piece post-timeskip, orange hair, brown eyes, clima tact, voluptuous athletic figure",t:["navigator","weather"]},
+{id:"nicorobin",n:"Nico Robin",s:"Archaeologist",u:"Anime",c:["black","blue"],e:"flower bloom",p:"Nico Robin archaeologist One Piece, long dark black hair, blue eyes, elegant tall slender figure",t:["flowers","archaeology"]},
+{id:"esdeath",n:"Esdeath",s:"Ice Queen General",u:"Anime",c:["blue","white","black"],e:"ice tattoo",p:"Esdeath Akame ga Kill, long blue-silver hair, ice blue eyes, military general, tall imposing voluptuous powerful figure",t:["ice","military","general"]},
+{id:"akame_agk",n:"Akame",s:"Red Eyes Assassin",u:"Anime",c:["black","red"],e:"Murasame sword",p:"Akame Akame ga Kill, long straight black hair, bright red eyes, demonic sword, lean deadly assassin figure",t:["sword","assassin","demon"]},
+{id:"boahancock",n:"Boa Hancock",s:"Pirate Empress",u:"Anime",c:["black","red","gold"],e:"snake earrings",p:"Boa Hancock Pirate Empress One Piece, long black hair, blue eyes, world's most beautiful woman, tall voluptuous goddess figure",t:["pirate","empress","snake"]},
+{id:"yamato_op",n:"Yamato",s:"Oni Warrior",u:"Anime",c:["white","blue","red"],e:"kanabo club",p:"Yamato Kaido's daughter One Piece, long silver-white hair, blue eyes, oni mask, large powerful athletic figure",t:["oni","warrior","powerful"]},
+{id:"android18",n:"Android 18",s:"Cyborg Fighter",u:"Anime",c:["blonde","blue"],e:"infinite energy core",p:"Android 18 Dragon Ball, short blonde hair, blue eyes, infinite energy android, deceptively powerful lean athletic figure",t:["android","dragon ball","infinite energy"]},
+{id:"caulifla",n:"Caulifla",s:"Saiyan Warrior",u:"Anime",c:["black","purple"],e:"Saiyan aura",p:"Caulifla Dragon Ball Super, spiky short black hair, dark eyes, Saiyan elite, lean muscular powerful figure",t:["saiyan","fighter","dragon ball"]},
+{id:"tatsumaki",n:"Tatsumaki",s:"Terrible Tornado",u:"Anime",c:["green","black"],e:"psychic green aura",p:"Tatsumaki One Punch Man Terrible Tornado, short curly dark green hair, green eyes, S-class hero, small but enormously powerful lithe figure",t:["esper","tornado","s-class"]},
+{id:"fubuki_opm",n:"Fubuki",s:"Blizzard of Hell",u:"Anime",c:["white","green"],e:"psychic aura",p:"Fubuki Blizzard of Hell One Punch Man, long dark hair, green eyes, B-class hero, tall voluptuous elegant figure",t:["esper","blizzard","b-class"]},
+{id:"mirko",n:"Mirko",s:"Rabbit Hero",u:"Anime",c:["white","purple"],e:"rabbit ears",p:"Mirko Rabbit Hero My Hero Academia, long white hair, red eyes, large rabbit ears, extremely muscular powerful athletic figure",t:["rabbit","pro hero","muscular"]},
+{id:"midnight_mha",n:"Midnight",s:"R-Rated Hero",u:"Anime",c:["black","white","purple"],e:"scythe whip",p:"Midnight R-Rated Hero My Hero Academia, long dark hair, purple eyes, tall voluptuous powerful heroine figure",t:["sleep","r-rated","pro hero"]},
+{id:"momoyaoyorozu",n:"Momo Yaoyorozu",s:"Creati",u:"Anime",c:["black","red"],e:"creation core",p:"Momo Yaoyorozu Creati My Hero Academia, long black ponytail, dark eyes, creation quirk, tall voluptuous athletic figure",t:["creation","class 1-a","smart"]},
+{id:"togahimiko",n:"Toga Himiko",s:"Transform Villain",u:"Anime",c:["blonde","yellow"],e:"blood syringes",p:"Toga Himiko League of Villains MHA, messy blonde buns, golden eyes, blood transformation, petite yandere figure",t:["transform","blood","villain"]},
+{id:"nobara",n:"Nobara Kugisaki",s:"Hammer Sorcerer",u:"Anime",c:["brown","orange","black"],e:"Straw Doll",p:"Nobara Kugisaki Jujutsu Kaisen, short brown hair, orange-brown eyes, hammer nails technique, compact bold athletic figure",t:["sorcerer","hammer","jjk"]},
+{id:"maki_jjk",n:"Maki Zenin",s:"Cursed Tools",u:"Anime",c:["black","green"],e:"cursed tools",p:"Maki Zenin Jujutsu Kaisen, long black hair with glasses, green eyes, extremely lean muscular powerful figure",t:["cursed tools","sorcerer","muscular"]},
+{id:"rangiku",n:"Rangiku Matsumoto",s:"Shinigami",u:"Anime",c:["orange","white"],e:"Shinigami badge",p:"Rangiku Matsumoto Bleach, long wavy strawberry-blonde hair, blue eyes, Shinigami lieutenant, very voluptuous figure",t:["shinigami","bleach","wind"]},
+{id:"yoruichi",n:"Yoruichi Shihouin",s:"Flash Goddess",u:"Anime",c:["purple","black","gold"],e:"Shunpo flash",p:"Yoruichi Shihouin Bleach Flash Goddess, long purple hair, golden eyes, dark skin, fastest Shinigami, lean lethal athletic figure",t:["speed","shinigami","flash"]},
+{id:"halibel",n:"Tier Harribel",s:"Tres Bestias",u:"Anime",c:["blonde","teal","black"],e:"Hollow mask",p:"Tier Harribel Bleach Espada, short blonde hair, teal eyes, Hollow bone collar, tall powerful Arrancar figure",t:["arrancar","water","bleach"]},
+{id:"lust_fma",n:"Lust",s:"Homunculus",u:"Anime",c:["black","purple","red"],e:"Ouroboros",p:"Lust Homunculus Fullmetal Alchemist, long black hair, violet eyes, Ouroboros tattoo, extremely voluptuous deadly figure",t:["homunculus","claws","fma"]},
+{id:"olivier_arm",n:"Olivier Armstrong",s:"Iron Blood General",u:"Anime",c:["blonde","silver","blue"],e:"military rank",p:"Olivier Mira Armstrong FMA Iron Blood General, long blonde bun, blue eyes, military sword, commanding powerful figure",t:["military","sword","iron blood"]},
+{id:"rem_rezero",n:"Rem",s:"Oni Maid",u:"Anime",c:["blue","white"],e:"oni horn",p:"Rem Re:Zero Oni maid, short dark blue hair, blue eyes, oni horn, maid outfit, loyal powerful figure",t:["oni","maid","re:zero"]},
+{id:"emilia_rz",n:"Emilia",s:"Half-Elf Spirit",u:"Anime",c:["silver","white","purple"],e:"ice flower",p:"Emilia Re:Zero half-elf, long silver hair, purple eyes, ice magic, ethereal beautiful powerful figure",t:["half-elf","ice","re:zero"]},
+{id:"darkness_ks",n:"Darkness",s:"Crusader Lalatina",u:"Anime",c:["blonde","gold","silver"],e:"crusader cross",p:"Darkness Lalatina KonoSuba crusader, long blonde hair, blue eyes, tank knight, tall voluptuous powerful figure",t:["crusader","tank","konosuba"]},
+{id:"aqua_ks",n:"Aqua",s:"Goddess of Water",u:"Anime",c:["blue","white"],e:"water arch crown",p:"Aqua KonoSuba goddess of water, long blue hair with arch headpiece, blue eyes, beautiful voluptuous goddess figure",t:["goddess","water","konosuba"]},
+{id:"hinata",n:"Hinata Hyuga",s:"Byakugan Princess",u:"Anime",c:["black","white","blue"],e:"Hyuga crest",p:"Hinata Hyuga Naruto Byakugan Princess, long dark hair, white Byakugan eyes, gentle fist fighter, elegant powerful figure",t:["byakugan","naruto","gentle fist"]},
+{id:"konan_nr",n:"Konan",s:"Angel of Rain",u:"Anime",c:["blue","orange","black"],e:"paper flower",p:"Konan Naruto Angel of Rain, dark hair with paper flower, orange eyes, paper control, mystical powerful figure",t:["paper","akatsuki","angel"]},
+{id:"mereoleona",n:"Mereoleona Vermillion",s:"Uncrowned Lioness",u:"Anime",c:["red","orange","gold"],e:"Vermillion flame",p:"Mereoleona Vermillion Black Clover Uncrowned Lioness, long wild orange-red hair, red eyes, fire magic, extremely powerful muscular figure",t:["fire","mana","black clover"]},
+{id:"noelle_bc",n:"Noelle Silva",s:"Sea Dragon",u:"Anime",c:["silver","blue"],e:"water dragon",p:"Noelle Silva Black Clover Sea Dragon, long silver hair, red eyes, water magic, royal athletic figure",t:["water","royal","black clover"]},
+{id:"touka_tg",n:"Touka Kirishima",s:"Rabbit Ghoul",u:"Anime",c:["black","blue","purple"],e:"rabbit mask",p:"Touka Kirishima Tokyo Ghoul, dark blue hair, blue eyes, rabbit mask, kagune wings, athletic powerful ghoul figure",t:["ghoul","rabbit","tokyo ghoul"]},
+{id:"raphtalia",n:"Raphtalia",s:"Shield Hero",u:"Anime",c:["brown","white"],e:"shield emblem",p:"Raphtalia Shield Hero, long raccoon fluffy hair and ears, brown eyes, sword wielder, athletic demi-human figure",t:["demi-human","sword","shield hero"]},
+{id:"lucy_ft",n:"Lucy Heartfilia",s:"Celestial Mage",u:"Anime",c:["blonde","gold","silver"],e:"celestial keys",p:"Lucy Heartfilia Fairy Tail celestial mage, long blonde hair, brown eyes, celestial spirit keys, curvy feminine powerful figure",t:["celestial","keys","fairy tail"]},
+// ── Game / Media (25) ────────────────────────────────────────────────────
+{id:"2b_nier",n:"2B",s:"YoRHa Unit",u:"Game",c:["white","black","silver"],e:"YoRHa insignia",p:"2B YoRHa android NieR Automata, short white hair, black blindfold visor, black dress battle suit, athletic elegant android figure",t:["android","nier","sword"]},
+{id:"a2_nier",n:"A2",s:"YoRHa Prototype",u:"Game",c:["white","silver","black"],e:"YoRHa mark",p:"A2 YoRHa prototype NieR Automata, long white hair, battle-worn android warrior figure",t:["android","nier","rogue"]},
+{id:"lightning_ff",n:"Lightning",s:"l'Cie Warrior",u:"Game",c:["pink","silver","gray"],e:"Etro's Champion",p:"Lightning Claire Farron Final Fantasy XIII, short pink hair, blue eyes, gunblade, extremely athletic powerful l'Cie warrior figure",t:["gunblade","l'cie","final fantasy"]},
+{id:"tifa_ff",n:"Tifa Lockhart",s:"AVALANCHE Fighter",u:"Game",c:["black","red","brown"],e:"Seventh Heaven",p:"Tifa Lockhart Final Fantasy VII, long black hair, red eyes, martial artist, voluptuous powerful athletic figure",t:["martial arts","ff7","avalanche"]},
+{id:"aerith_ff",n:"Aerith",s:"Cetra Flower Girl",u:"Game",c:["pink","red","brown"],e:"pink materia",p:"Aerith Gainsborough FF7, long chestnut hair braided, green eyes, pink dress, graceful beautiful Cetra figure",t:["cetra","ff7","flower girl"]},
+{id:"bayonetta",n:"Bayonetta",s:"Umbra Witch",u:"Game",c:["black","gold"],e:"witch mark",p:"Bayonetta Umbra Witch, long black hair in updo, glasses, hair-woven suit, impossibly tall curvaceous alluring powerful figure",t:["witch","guns","umbra"]},
+{id:"laracroft",n:"Lara Croft",s:"Tomb Raider",u:"Game",c:["brown","teal","gray"],e:"dual pistols",p:"Lara Croft Tomb Raider, long dark brown hair in braid, brown eyes, adventurer, extremely athletic powerful figure",t:["adventurer","explorer","guns"]},
+{id:"samus_aran",n:"Samus Aran",s:"Bounty Hunter",u:"Game",c:["gold","orange","silver"],e:"Power Suit",p:"Samus Aran Zero Suit Metroid, long blonde ponytail, blue eyes, galactic bounty hunter, exceptionally tall powerful athletic figure",t:["bounty hunter","metroid","power suit"]},
+{id:"adawong",n:"Ada Wong",s:"Mysterious Agent",u:"Game",c:["red","black"],e:"spy gadget",p:"Ada Wong Resident Evil, long black hair, dark eyes, red dress spy, mysterious elegant athletic figure",t:["spy","resident evil","red dress"]},
+{id:"jillvalentine",n:"Jill Valentine",s:"S.T.A.R.S. Alpha",u:"Game",c:["blue","black","brown"],e:"S.T.A.R.S. badge",p:"Jill Valentine Resident Evil STARS alpha, dark hair, blue eyes, tactical fighter, athletic strong heroic figure",t:["stars","resident evil","tactical"]},
+{id:"cammy",n:"Cammy White",s:"Delta Red",u:"Game",c:["green","red"],e:"beret delta",p:"Cammy White Street Fighter Delta Red, blonde twin braids, green eyes, green leotard, extremely lean muscular athletic figure",t:["street fighter","delta red","fighting"]},
+{id:"chunli",n:"Chun-Li",s:"World's Strongest",u:"Game",c:["blue","gold","white"],e:"ox horns buns",p:"Chun-Li Street Fighter, black hair in ox horn buns, brown eyes, blue qipao, incredibly powerful muscular legs figure",t:["street fighter","interpol","fighting"]},
+{id:"ivy_sc",n:"Ivy Valentine",s:"Soulcalibur",u:"Game",c:["silver","purple","white"],e:"snake sword",p:"Ivy Valentine Soulcalibur, long silver hair, violet eyes, snake sword whip, voluptuous tall powerful figure",t:["soulcalibur","snake sword","alchemy"]},
+{id:"morrigan",n:"Morrigan Aensland",s:"Succubus",u:"Game",c:["green","purple","black"],e:"bat wings",p:"Morrigan Aensland Darkstalkers succubus, green hair, green eyes, bat wings, voluptuous seductive powerful figure",t:["succubus","darkstalkers","wings"]},
+{id:"dva_ow",n:"D.Va",s:"MEKA Pilot",u:"Game",c:["pink","white","black"],e:"MEKA logo",p:"D.Va MEKA pilot Overwatch, long black hair, brown eyes, pink pilot suit, youthful athletic gamer figure",t:["overwatch","mech","gamer"]},
+{id:"widowmaker",n:"Widowmaker",s:"Talon Sniper",u:"Game",c:["purple","blue","black"],e:"spider crosshair",p:"Widowmaker Amélie Lacroix Overwatch, long dark hair, blue-purple skin, amber eyes, sniper, tall athletic lethal figure",t:["overwatch","sniper","talon"]},
+{id:"tracer_ow",n:"Tracer",s:"Chronal Accelerator",u:"Game",c:["orange","brown"],e:"chronal accelerator",p:"Tracer Lena Oxton Overwatch, short spiky brown hair, brown eyes, chronal accelerator, energetic compact athletic figure",t:["overwatch","time","pilot"]},
+{id:"korra_av",n:"Korra",s:"Avatar",u:"Game",c:["blue","brown","white"],e:"four elements",p:"Avatar Korra, dark skin, blue eyes, water tribe warrior, extremely muscular powerful Avatar figure",t:["avatar","bending","water tribe"]},
+{id:"ahsoka",n:"Ahsoka Tano",s:"Togruta Jedi",u:"Game",c:["orange","white","blue"],e:"lightsabers",p:"Ahsoka Tano Togruta Jedi, orange skin, white lekku markings, blue lightsabers, athletic powerful Jedi figure",t:["jedi","star wars","togruta"]},
+{id:"rey_sw",n:"Rey",s:"Jedi Skywalker",u:"Game",c:["beige","brown","yellow"],e:"lightsaber",p:"Rey Skywalker Jedi, dark hair in triple buns, hazel eyes, gold lightsaber, athletic determined Jedi figure",t:["jedi","star wars","scavenger"]},
+{id:"natasha_rl",n:"Black Widow",s:"Natasha Romanoff",u:"Game",c:["black","red"],e:"hourglass",p:"Black Widow Natasha Romanoff, long red hair, green eyes, black tactical suit, extremely athletic lethal spy figure",t:["spy","avenger","martial arts"]},
+{id:"yennefer",n:"Yennefer",s:"Sorceress Vengerberg",u:"Game",c:["black","violet","white"],e:"Lilac symbol",p:"Yennefer of Vengerberg Witcher, long black hair, violet eyes, powerful sorceress, tall voluptuous commanding figure",t:["witcher","sorceress","magic"]},
+{id:"ciri_w",n:"Ciri",s:"Lion Cub of Cintra",u:"Game",c:["silver","white","green"],e:"wolf medallion",p:"Ciri Child of Elder Blood Witcher, long silver hair, grey-green eyes, facial scar, nimble powerful warrior figure",t:["witcher","elder blood","sword"]},
+{id:"aloy",n:"Aloy",s:"Nora Seeker",u:"Game",c:["red","brown","orange"],e:"Focus device",p:"Aloy Horizon Zero Dawn, long red hair, blue eyes, Nora tribe warrior, athletic powerful survivalist figure",t:["horizon","hunter","machines"]},
+{id:"ellie_lu",n:"Ellie",s:"Survivor",u:"Game",c:["brown","red"],e:"guitar tattoo",p:"Ellie Last of Us, long auburn hair, green eyes, guitar arm tattoo, tough compact survivor fighter figure",t:["survivor","last of us","immune"]}
+];
+
+var MODES={
+  ANIME:{pre:"high-end anime illustration, clean painterly style, cel-shaded hybrid technique, professional key visual",skin:"smooth luminous anime skin, soft color gradients, clean specular highlights, anatomically accurate mature character",suf:"crisp line work, vibrant balanced color palette, anime masterpiece quality, adult character professional illustration standards"},
+  PHOTO:{pre:"hyperrealistic professional photography, 8K resolution, shallow depth of field, film grain texture",skin:"photorealistic skin texture, natural pores visible, subsurface scattering, realistic melanin gradients",suf:"RED Helium 8K cinematography, Hasselblad quality, editorial photography, maintaining anatomical accuracy"},
+  SHONEN:{pre:"shonen manga style, exaggerated dynamic proportions, bold confident ink lines, high energy composition",skin:"manga halftone shading, bold ink contour lines, dramatic motion lines, cinematic manga panel",suf:"impact frames, screentone texture, jump manga composition, exaggerated perspective, adult manga style"},
+  NEURAL:{pre:"neural hyperrealistic synthesis, impossible microscopic detail, IMAX 12K quality render, quantum precision",skin:"neural-rendered skin with sub-cellular detail, perfect anatomical form, impossible photorealism",suf:"neural network art synthesis, beyond photorealistic, ultra-high definition, every detail rendered with perfection"},
+  DARKPRO:{pre:"dark atmospheric anime illustration, deep noir aesthetic, high contrast cinematic shadows, black dominant palette",skin:"chiaroscuro shading on skin, deep shadow gradients, sharp neon rimlight against darkness, dramatic contrast",suf:"midnight noir atmosphere, velvet deep blacks, sharp glowing accent highlights, professional dark cinematic anime"},
+  CGI3D:{pre:"photorealistic CGI render, Unreal Engine 5 Lumen real-time ray tracing, AAA game cinematic cutscene quality",skin:"subsurface scattering skin shader, micro-detail pore texture, translucent skin layers, 8K texture maps",suf:"Octane Render photorealism, V-Ray studio quality, Epic Games MetaHuman detail level, 3D studio cinematic lighting"},
+  PVCRESIN:{pre:"premium PVC collectible figure photography, high-end resin statue, 1/6 scale masterpiece, hand-painted detail",skin:"painted PVC surface texture, vinyl material gloss finish, hand-painted anime skin detail, matte-gloss combination",suf:"Good Smile Company figure quality, Kotobukiya premium statue, white seamless studio product photography"},
+  GYBLY:{pre:"anime-photorealistic hybrid, anime stylized face with photorealistic body anatomy, controlled uncanny valley",skin:"photorealistic skin texture on body, anime cel-shaded face, hybrid rendering technique, professional digital art",suf:"anime face photorealistic body fusion, professional hybrid illustration, mature anatomically accurate character"},
+  F_ANIMECGI:{pre:"anime-CGI hybrid render, toon-shaded 3D geometry, Arcane series animation quality, anime face on 3D body",skin:"toon shader skin on 3D geometry, anime cel-shading with subsurface scattering, Arcane-style material",suf:"anime 3D hybrid masterpiece, studio animation quality, toon render with photorealistic lighting"},
+  F_PVCREAL:{pre:"photorealistic PVC figure placed in real environment, collectible figure meets real world, scale model photography",skin:"painted PVC texture under real-world lighting, vinyl material in natural light, figure material in realistic setting",suf:"scale figure in real environment, product photography meets reality, collectible statue in urban setting"},
+  F_GYBDARK:{pre:"dark noir photorealistic body with anime stylized eyes, realistic anatomy under noir lighting, dark hybrid",skin:"photorealistic skin under deep dramatic lighting, anime eye detail glowing in noir atmosphere",suf:"dark hybrid illustration, realistic noir cinematography, anime eyes piercing through darkness"},
+  F_ANIMERESIN:{pre:"cel-shaded anime art style on collectible figure, anime illustration rendered as vinyl figure photography",skin:"smooth vinyl surface with anime cel-shading, gloss finish on anime-style skin, figure material",suf:"anime figure collectible photography, vinyl gloss cel-shade, studio product lighting on anime figure"},
+  F_NEURALPVC:{pre:"neural hyperdetailed render of collectible figure, impossible microscopic detail on PVC plastic surface",skin:"neural-rendered detail on vinyl surface, every paint stroke microscopically visible, impossible plastic detail",suf:"neural impossible detail on figure surface, quantum-level PVC material render, collector masterpiece"},
+  F_CINEANIME:{pre:"IMAX cinematic anime, theatrical film composition with anime stylization, movie-quality animation",skin:"cinematic lighting on anime skin, film grain texture over anime style, theatrical color grading",suf:"cinematic anime masterpiece, IMAX film quality, theatrical release animation standard"},
+  PAINTERLY:{pre:"semi-realistic anime painterly render, digital oil painting technique, anime realism hybrid with visible brushstroke texture in hair and fabric folds",skin:"soft realism skin with controlled subsurface scattering, medium contrast gradients, glossy digital oil paint finish, stylized anatomy with natural proportions",suf:"painterly digital masterpiece, glossy material render, soft diffused shadow gradients, Niji RAW hybrid quality, Pixiv realism illustration standard"},
+  SCULPTED:{pre:"anime sculpted anatomy render, hyper-defined muscle character concept art, anime realism fused with 3D sculpt volume and studio lighting",skin:"studio-lit anatomy shading, sculpted definition on skin surface, clean minimal-noise render with strong volumetric feeling, near-3D sculptural quality",suf:"heroine physique concept art render, ultra-defined anatomy studio quality, sculpted abs obliques and deltoids visible, clean AAA character concept standard"},
+  CELSHADE:{pre:"premium cel-shaded anime illustration, sharp confident lineart, flat color shadow technique, high-contrast commercial anime production quality",skin:"cel-shaded skin with flat color blocks, controlled specular highlights single light source, sharp shadow plane edges, absolute black ink contours",suf:"Bleach Cyberpunk Edgerunners Ghost-in-the-Shell Evangelion aesthetic, studio anime production art quality, sharp cel animation style, clean hard shadow planes"},
+  WEBTOON:{pre:"Korean webtoon manhwa illustration style, Pixiv top-artist character art quality, clean line digital illustration with soft anime rendering",skin:"very smooth pore-free skin texture, soft rendering with minimal texture, clean complexion, delicate color gradients, detail in eyes and hair",suf:"Pixiv top illustration quality, Korean manhwa aesthetic, fine confident lineart, soft balanced color palette, character focus with minimal background detail"},
+  F_PAINTCGI:{pre:"semi-realistic painterly CGI hybrid, digital oil painting technique applied to 3D geometry, Arcane-meets-Pixiv oil render aesthetic",skin:"3D subsurface scattering with painterly oil texture overlay, brushstroke visible on 3D-accurate anatomy, Pixiv digital fine art on CGI form",suf:"painterly CGI masterpiece, 3D volumetric structure with 2D painterly artistry, premium hybrid animation render"},
+  F_SCULPTNOIR:{pre:"hyper-defined anatomy noir render, sculpted muscle definition under dramatic cinematic dark lighting, dark character concept art",skin:"sculpted anatomy definition under noir chiaroscuro, deep shadow on defined muscle groups, sharp neon rimlight revealing muscle detail",suf:"dark heroine concept art, sculpted physique under noir cinematography, ultra-defined anatomy dramatic shadow"},
+  F_CELNEURAL:{pre:"neural-precision cel-shaded illustration, impossible microscopic precision applied to flat cel-shade technique, quantum-level anime lineart",skin:"perfectly precise cel-shaded skin, neural-rendered flat color blocks with microscopic edge precision, absolute anatomical cel accuracy",suf:"cel-shade neural hybrid, impossible anime lineart precision, flat shadow technique at quantum detail resolution"},
+  F_WEBTOONPHOTO:{pre:"photorealistic color grading on webtoon clean lines, Korean manhwa illustration meets photographic color accuracy, hyper-real manhwa",skin:"webtoon smooth clean skin with photorealistic color depth, manhwa complexion with photo-accurate light response and melanin",suf:"photo-real webtoon hybrid, Korean manhwa with photographic color quality, clean manhwa line art meets photorealism"},
+  F_DARKPAINTER:{pre:"dark cinematic painterly render, noir atmosphere with digital oil painting technique, dark heroine painted masterpiece",skin:"chiaroscuro oil painting on skin, deep dramatic shadows with painterly brushstroke texture, noir palette with painterly depth",suf:"dark oil painting masterpiece, noir cinematic painterly quality, dramatic deep shadow with oil brushstroke visible"},
+  F_NEONWEBTOON:{pre:"neon cyberpunk webtoon illustration, Korean manhwa aesthetics fused with vibrant neon color palette, clean lines saturated cyber colors",skin:"webtoon smooth skin with neon cyberpunk color casting, saturated neon reflections on clean manhwa complexion",suf:"neon webtoon cyber aesthetic, vibrant neon palette on clean manhwa style, cyberpunk color with precise manhwa linework"}
+};
+
+var ML={
+  1:"lean elegant feminine physique, soft defined abs visible, athletic toned build natural curves",
+  2:"well-defined 4-pack abs, visible obliques, toned athletic arms and shoulders, athletic feminine build",
+  3:"ultra-defined 6-pack abs, sharp obliques, capped deltoids, powerful defined feminine physique",
+  4:"extreme muscular definition, 8-pack rectus abdominis clearly visible, prominent vascularity on forearms and biceps, powerbuilder-feminine aesthetic",
+  5:"brutal shredded physique, maximum hyper-definition every major muscle group, rock-hard 8-pack abs prominently visible, extreme vascularity and striations, hardcore elite feminine powerbuilder extreme conditioning"
+};
+
+var QUALITY_DESC={
+  ANIME:"photorealistic anime hybrid quality, maintaining anatomical accuracy, adult mature character proportions, professional illustration standard",
+  PHOTO:"anatomically accurate, avoiding distortion, maintaining proportional realism, professional photography quality",
+  SHONEN:"adult manga proportions, anatomically plausible exaggeration, professional manga standard",
+  NEURAL:"anatomically perfect form, flawless proportions, beyond photorealistic accuracy",
+  DARKPRO:"adult mature character, anatomically accurate under dramatic lighting, professional dark illustration",
+  CGI3D:"anatomically accurate 3D model, correct joint geometry, professional AAA character model",
+  PVCRESIN:"figure-scale proportions accurate, professional collectible quality",
+  GYBLY:"anatomically accurate hybrid, proportional consistency, mature adult character",
+  F_ANIMECGI:"anatomically accurate toon render, correct geometry, professional studio standard",
+  F_PVCREAL:"accurate scale proportions, physically plausible figure in environment",
+  F_GYBDARK:"anatomically accurate under noir lighting, mature adult figure",
+  F_ANIMERESIN:"accurate figure proportions, professional collectible standard",
+  F_NEURALPVC:"perfect figure geometry, professional collector quality",
+  F_CINEANIME:"cinematically accurate proportions, theatrical quality animation",
+  PAINTERLY:"semi-realistic hybrid quality, stylized yet anatomically plausible, adult mature character, painterly professional illustration standard",
+  SCULPTED:"anatomically hyper-defined adult character, sculpted physique accuracy, professional concept art standard, mature heroine figure",
+  CELSHADE:"adult character cel-shaded, clean anatomical lineart, professional studio anime standard, mature proportions",
+  WEBTOON:"clean anatomically accurate character, adult mature proportions, professional manhwa illustration standard",
+  F_PAINTCGI:"painterly CGI hybrid quality, 3D accurate anatomy with oil paint texture, premium hybrid animation standard",
+  F_SCULPTNOIR:"sculpted anatomy under noir lighting, anatomically hyper-defined mature character, dark cinematic professional",
+  F_CELNEURAL:"neural-precision cel-shading, anatomically accurate impossible detail, professional cel animation standard",
+  F_WEBTOONPHOTO:"photorealistic manhwa quality, anatomically accurate webtoon character, professional manhwa illustration",
+  F_DARKPAINTER:"dark painterly mature character, noir oil painting quality, anatomically accurate dark illustration",
+  F_NEONWEBTOON:"neon webtoon quality, anatomically accurate cyber-manhwa character, vibrant professional illustration"
+};
+
+var S={
+  char:null,mode:"ANIME",musc:3,
+  sty:100,chaos:0,weird:0,
+  pose:"standing heroic full body confident",
+  cloth:"classic faithful superhero costume iconic design",
+  bg:"minimal clean gradient backdrop pure color",
+  light:"soft diffused studio lighting even fill light professional",
+  expr:"commanding heroic presence dominant confidence",
+  filter:"All",q:"",showFav:false
+};
+var HIST=JSON.parse(localStorage.getItem("km4_h")||"[]");
+var FAVS=new Set(JSON.parse(localStorage.getItem("km4_f")||"[]"));
+var twTimer=null;
+var histTimer=null;
+
+function mkPrompt(char,ov){
+  if(!char)return"Select a character to begin…";
+  ov=ov||{};
+  var mode=ov.mode||S.mode,musc=ov.musc||S.musc,
+      pose=ov.pose||S.pose,cloth=ov.cloth||S.cloth,
+      bg=ov.bg||S.bg,light=ov.light||S.light,
+      expr=ov.expr||S.expr;
+  var M=MODES[mode],muscle=ML[musc],quality=QUALITY_DESC[mode]||QUALITY_DESC.ANIME;
+  var isPVC=(mode==="PVCRESIN"||mode==="F_ANIMERESIN"||mode==="F_NEURALPVC"||mode==="F_PVCREAL");
+  var finalBg=isPVC?"white seamless studio background, product photography setup":bg;
+  var finalLight=isPVC?"even soft-box studio lighting, professional product photography lighting":light;
+  return M.pre+", "+char.p+", "+muscle+", "+M.skin+", wearing "+cloth+", "+char.e+" emblem detail clearly visible, "+pose+" pose, "+expr+", dynamic angle, "+finalLight+", "+finalBg+", "+M.suf+", "+quality+", color palette "+char.c.join(" and ");
+}
+
+function mkParams(ov){
+  ov=ov||{};
+  var mode=ov.mode||S.mode;
+  var sty=ov.sty!==undefined?ov.sty:S.sty;
+  var chaos=ov.chaos!==undefined?ov.chaos:S.chaos;
+  var weird=ov.weird!==undefined?ov.weird:S.weird;
+  var isPVC=(mode==="PVCRESIN"||mode==="F_ANIMERESIN"||mode==="F_NEURALPVC"||mode==="F_PVCREAL");
+  var isAnime=(mode==="ANIME"||mode==="SHONEN"||mode==="GYBLY"||mode==="F_CINEANIME"||mode==="CELSHADE"||mode==="WEBTOON"||mode==="PAINTERLY"||mode==="F_NEONWEBTOON"||mode==="F_WEBTOONPHOTO"||mode==="F_CELNEURAL");
+  var isHighQ=(mode==="NEURAL"||mode==="CGI3D"||mode==="F_ANIMECGI"||mode==="SCULPTED"||mode==="F_PAINTCGI"||mode==="F_SCULPTNOIR"||mode==="F_CELNEURAL");
+  var ar=isPVC?"--ar 2:3":"--ar 9:16";
+  var p=ar;
+  if(isAnime){p+=" --niji 6";}else{p+=" --v 8.1";}
+  if(isHighQ){p+=" --quality 2";}
+  if(!isAnime){p+=" --style raw";}
+  if(sty>0)p+=" --stylize "+sty;
+  if(chaos>0)p+=" --chaos "+chaos;
+  if(weird>0)p+=" --weird "+weird;
+  return p;
+}
+
+var VPOSES=["standing heroic full body confident","dynamic action crouching low","mid-air soaring leap flight","power stance energy charge aura","pin-up glamour arch hip confident"];
+var VCLOTHS=["classic faithful superhero costume iconic design","tactical military spec-ops combat outfit","battle-damaged torn ripped worn costume","sleek form-fitting latex bodysuit second skin","powered-up glowing energy transformation costume"];
+var VLIGHTS=["dramatic hard rim lighting deep contrast shadows","golden hour warm sunlight lens flare","neon cyberpunk colored accent lighting vibrant","cinematic backlight silhouette rim glow outline","full body power glow supernatural energy aura"];
+var VEXPRS=["commanding heroic presence dominant confidence","seductive alluring gaze confident sensuality","fierce battle-rage warrior intensity","cold stoic mysterious unreadable power","playful wild bold charismatic energy"];
+var VMUSCS=[1,2,3,4,5];
+
+function mkVariants(char){
+  return Array.from({length:5},function(_,i){
+    return {
+      prompt:mkPrompt(char,{pose:VPOSES[i],cloth:VCLOTHS[i],light:VLIGHTS[i],musc:VMUSCS[i],expr:VEXPRS[i]}),
+      params:mkParams({sty:S.sty,chaos:S.chaos,weird:S.weird})
+    };
+  });
+}
+
+var CC={black:"#4a4a5a",red:"#e94560",blue:"#4878ff",gold:"#f0c040",green:"#30c870",purple:"#9060d0",silver:"#a0a0c0",white:"#d0d0e0",orange:"#f0a020",pink:"#e84590",yellow:"#e8e020",auburn:"#b85030",scarlet:"#cc2020",crimson:"#b01030",gray:"#7080a0",blonde:"#d8c040",teal:"#20c8b0",violet:"#8060c0",beige:"#c8b888"};
+function gc(char){return CC[char.c[0]]||"#e94560";}
+
+function renderChars(){
+  var g=document.getElementById("charGrid");
+  var q=S.q.toLowerCase();
+  var list=CHARS.filter(function(c){
+    var fu=S.filter==="All"||c.u===S.filter;
+    var fq=!q||c.n.toLowerCase().indexOf(q)>=0||c.s.toLowerCase().indexOf(q)>=0||c.t.some(function(tag){return tag.toLowerCase().indexOf(q)>=0;});
+    return fu&&fq;
+  });
+  document.getElementById("charCount").textContent=list.length==CHARS.length?CHARS.length:list.length+"/"+CHARS.length;
+  if(!list.length){g.innerHTML='<div class="empty">No results</div>';return;}
+  g.innerHTML=list.map(function(c){
+    var col=gc(c);
+    return'<div class="ci'+(S.char&&S.char.id===c.id?" on":"")+'" onclick="pickChar(\''+c.id+'\')">'
+      +'<div class="cav" style="background:'+col+'22;color:'+col+'">'+c.n[0]+'</div>'
+      +'<div class="ci-info"><div class="ci-name">'+c.n+'</div><div class="ci-sub">'+c.s+'</div></div>'
+      +'<span class="ubadge u'+c.u+'">'+c.u+'</span>'
+      +'</div>';
+  }).join("");
+}
+
+function pickChar(id){
+  S.char=CHARS.filter(function(c){return c.id===id;})[0];
+  renderChars();renderCharBar();typePrompt();
+}
+
+function renderCharBar(){
+  var bar=document.getElementById("charbar");
+  if(!S.char){bar.classList.remove("vis");return;}
+  bar.classList.add("vis");
+  var col=gc(S.char);
+  document.getElementById("cbAv").style.cssText="background:"+col+"22;color:"+col;
+  document.getElementById("cbAv").textContent=S.char.n[0];
+  document.getElementById("cbName").textContent=S.char.n;
+  document.getElementById("cbSub").textContent=S.char.s;
+  document.getElementById("cbTags").innerHTML=S.char.t.map(function(t){return'<span class="ctag">'+t+'</span>';}).join("");
+}
+
+function renderParams(){
+  var p=mkParams();
+  var el=document.getElementById("pparams");
+  el.innerHTML=p.split(" ").filter(Boolean).map(function(tok){return'<span class="pp">'+tok+'</span>';}).join("");
+}
+
+function typePrompt(){
+  if(!S.char)return;
+  var text=mkPrompt(S.char);
+  var el=document.getElementById("pbox");
+  if(twTimer)clearTimeout(twTimer);
+  el.innerHTML="";var i=0;
+  renderParams();
+  function run(){
+    if(i<text.length){
+      el.innerHTML=text.slice(0,++i)+'<span class="cursor"></span>';
+      twTimer=setTimeout(run,5);
+    }else{
+      el.textContent=text;
+      addHist(text,true);
+    }
+  }run();
+}
+
+function setInstant(){
+  if(!S.char)return;
+  if(twTimer){clearTimeout(twTimer);twTimer=null;}
+  var text=mkPrompt(S.char);
+  document.getElementById("pbox").textContent=text;
+  renderParams();
+  addHist(text,false);
+}
+
+function styleSlider(el,color){
+  var min=+el.min,max=+el.max,val=+el.value;
+  var pct=((val-min)/(max-min))*100;
+  el.style.background="linear-gradient(to right,"+color+" 0%,"+color+" "+pct+"%, #2a2a50 "+pct+"%, #2a2a50 100%)";
+  el.style.setProperty("--thumb-color",color);
+}
+
+function addHist(prompt,immediate){
+  if(HIST.length&&HIST[0].p===prompt)return;
+  HIST.unshift({p:prompt,t:new Date().toLocaleTimeString(),id:Date.now()});
+  if(HIST.length>30)HIST.pop();
+  renderHist();
+  document.getElementById("hCount").textContent=HIST.length;
+  if(immediate){persist();}
+  else{
+    if(histTimer)clearTimeout(histTimer);
+    histTimer=setTimeout(persist,600);
+  }
+}
+function persist(){
+  try{
+    localStorage.setItem("km4_h",JSON.stringify(HIST));
+    localStorage.setItem("km4_f",JSON.stringify(Array.from(FAVS)));
+  }catch(e){}
+}
+function renderHist(){
+  var list=document.getElementById("histList");
+  var items=S.showFav?HIST.filter(function(h){return FAVS.has(h.id);}):HIST;
+  if(!items.length){list.innerHTML='<div class="empty">No prompts yet</div>';return;}
+  list.innerHTML=items.map(function(h){
+    var enc=btoa(unescape(encodeURIComponent(h.p)));
+    return'<div class="hitem">'
+      +'<div style="flex:1;overflow:hidden"><div class="htext">'+escH(h.p)+'</div></div>'
+      +'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0">'
+      +'<div class="htime">'+h.t+'</div>'
+      +'<div class="iacts">'
+      +'<div class="ia'+(FAVS.has(h.id)?" fav":"")+'" onclick="togFav('+h.id+')">&#9733;</div>'
+      +'<div class="ia" onclick="cpEnc(\''+enc+'\',this)">&#8966;</div>'
+      +'</div></div></div>';
+  }).join("");
+}
+function escH(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function togFav(id){
+  if(FAVS.has(id))FAVS.delete(id);else FAVS.add(id);
+  persist();renderHist();
+}
+function cpEnc(enc,el){
+  var text=decodeURIComponent(escape(atob(enc)));
+  navigator.clipboard.writeText(text).then(function(){
+    var orig=el.innerHTML;el.innerHTML="&#10003;";el.classList.add("ok");
+    setTimeout(function(){el.innerHTML=orig;el.classList.remove("ok");},1200);
+    addHist(text,true);
+    toast("Copied!");
+  });
+}
+function toast(msg){
+  var t=document.getElementById("toast");
+  t.textContent=msg;t.classList.add("show");
+  setTimeout(function(){t.classList.remove("show");},2200);
+}
+
+function updateModePill(mode,isFusion,isSig){
+  var pill=document.getElementById("modePill");
+  var label=mode.replace(/^F_/,"").replace(/^FUSION_/,"");
+  label=label.replace(/([A-Z][a-z]*)([A-Z])/g,"$1 $2");
+  pill.textContent=label;
+  if(isFusion){pill.className="pill pill-mode pur";}
+  else if(isSig){pill.className="pill pill-mode gold";}
+  else{pill.className="pill pill-mode";}
+}
+
+document.addEventListener("DOMContentLoaded",function(){
+  renderChars();renderHist();
+  document.getElementById("hCount").textContent=HIST.length;
+
+  document.getElementById("charSearch").addEventListener("input",function(e){S.q=e.target.value;renderChars();});
+
+  document.querySelectorAll(".ftab").forEach(function(t){
+    t.addEventListener("click",function(){
+      document.querySelectorAll(".ftab").forEach(function(x){x.classList.remove("on");});
+      t.classList.add("on");S.filter=t.dataset.f;renderChars();
+    });
+  });
+
+  document.querySelectorAll(".tbtn").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".tbtn").forEach(function(x){x.classList.remove("on");});
+      document.querySelectorAll(".tpanel").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      document.getElementById("tab-"+b.dataset.tab).classList.add("on");
+    });
+  });
+
+  document.querySelectorAll(".srow").forEach(function(r){
+    r.addEventListener("click",function(){
+      document.querySelectorAll(".srow").forEach(function(x){x.classList.remove("on");});
+      r.classList.add("on");
+      S.mode=r.dataset.mode;
+      var isFusion=r.classList.contains("fusion");
+      var isSig=r.classList.contains("sig");
+      updateModePill(S.mode,isFusion,isSig);
+      if(S.char)setInstant();
+    });
+  });
+
+  var muscEl=document.getElementById("muscSlider");
+  muscEl.addEventListener("input",function(){
+    S.musc=+muscEl.value;
+    document.getElementById("muscVal").textContent=muscEl.value;
+    styleSlider(muscEl,"#e94560");
+    if(S.char)setInstant();
+  });
+  styleSlider(muscEl,"#e94560");
+
+  var styEl=document.getElementById("stySlider");
+  styEl.addEventListener("input",function(){
+    S.sty=+styEl.value;
+    document.getElementById("styVal").textContent=styEl.value;
+    styleSlider(styEl,"#e94560");
+    if(S.char){setInstant();renderParams();}
+  });
+  styleSlider(styEl,"#e94560");
+
+  var chaosEl=document.getElementById("chaosSlider");
+  chaosEl.addEventListener("input",function(){
+    S.chaos=+chaosEl.value;
+    document.getElementById("chaosVal").textContent=chaosEl.value;
+    styleSlider(chaosEl,"#f08030");
+    if(S.char){setInstant();renderParams();}
+  });
+  styleSlider(chaosEl,"#f08030");
+
+  var weirdEl=document.getElementById("weirdSlider");
+  weirdEl.addEventListener("input",function(){
+    S.weird=+weirdEl.value;
+    document.getElementById("weirdVal").textContent=weirdEl.value;
+    styleSlider(weirdEl,"#7c5cfc");
+    if(S.char){setInstant();renderParams();}
+  });
+  styleSlider(weirdEl,"#7c5cfc");
+
+  document.querySelectorAll(".oi").forEach(function(o){
+    o.addEventListener("click",function(){
+      var g=o.dataset.g;
+      document.querySelectorAll('.oi[data-g="'+g+'"]').forEach(function(x){x.classList.remove("on");});
+      o.classList.add("on");S[g]=o.dataset.v;
+      if(S.char)setInstant();
+    });
+  });
+
+  document.getElementById("varBtn").addEventListener("click",function(){
+    if(!S.char){toast("Select a character first!");return;}
+    var variants=mkVariants(S.char);
+    document.getElementById("varSec").style.display="block";
+    document.getElementById("varList").innerHTML=variants.map(function(v,i){
+      var enc=btoa(unescape(encodeURIComponent(v.prompt+" "+v.params)));
+      return'<div class="vitem">'
+        +'<div class="vtext"><strong style="color:var(--t1)">V'+(i+1)+'</strong> '+escH(v.prompt.slice(0,110))+'&#8230;</div>'
+        +'<div class="iacts"><div class="ia" onclick="cpEnc(\''+enc+'\',this)">&#8966;</div></div>'
+        +'</div>';
+    }).join("");
+    toast("5 variants generated!");
+    document.getElementById("outScroll").scrollTop=0;
+  });
+
+  document.getElementById("copyBtn").addEventListener("click",function(){
+    if(!S.char){toast("Select a character first!");return;}
+    var text=mkPrompt(S.char)+" "+mkParams();
+    navigator.clipboard.writeText(text).then(function(){
+      var btn=document.getElementById("copyBtn");
+      btn.innerHTML="&#10003; Copied";
+      setTimeout(function(){btn.innerHTML="&#8966; Copy";},1400);
+      toast("Prompt copied!");
+    });
+  });
+
+  document.getElementById("exportBtn").addEventListener("click",function(){
+    if(!HIST.length){toast("No prompts to export!");return;}
+    var txt=HIST.map(function(h,i){return"=== #"+(i+1)+" ("+h.t+")\n"+h.p+"\n";}).join("\n");
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
+    a.download="kimify_v4_"+new Date().toISOString().slice(0,10)+".txt";
+    a.click();URL.revokeObjectURL(a.href);
+    toast("Exported "+HIST.length+" prompts!");
+  });
+
+  document.getElementById("htAll").addEventListener("click",function(){
+    S.showFav=false;
+    document.getElementById("htAll").classList.add("on");
+    document.getElementById("htFav").classList.remove("on");
+    renderHist();
+  });
+  document.getElementById("htFav").addEventListener("click",function(){
+    S.showFav=true;
+    document.getElementById("htFav").classList.add("on");
+    document.getElementById("htAll").classList.remove("on");
+    renderHist();
+  });
+  document.getElementById("clearBtn").addEventListener("click",function(){
+    var btn=document.getElementById("clearBtn");
+    if(btn.dataset.confirm==="1"){
+      HIST=[];FAVS.clear();persist();renderHist();
+      document.getElementById("hCount").textContent=0;
+      toast("Cleared!");
+      btn.textContent="Clear";
+      delete btn.dataset.confirm;
+    }else{
+      btn.textContent="Sure?";
+      btn.dataset.confirm="1";
+      setTimeout(function(){btn.textContent="Clear";delete btn.dataset.confirm;},2500);
+    }
+  });
+});
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(err => console.warn("Service worker registration failed:", err));
+  });
+}
+</script>
+
+</body>
+</html>

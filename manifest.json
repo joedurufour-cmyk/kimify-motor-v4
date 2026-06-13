@@ -1,0 +1,19 @@
+{
+  "name": "KIMIFY MOTOR v4.0",
+  "short_name": "KIMIFY",
+  "description": "Offline Midjourney anime prompt engine.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07070f",
+  "theme_color": "#07070f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
