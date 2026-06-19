@@ -224,6 +224,15 @@ header{display:flex;align-items:center;justify-content:space-between;padding:0 1
         <div class="srow fusion" data-mode="F_NEONWEBTOON"><div class="sdot"></div><div class="sname">NEON + WEBTOON</div><div class="sdesc">Cyber &middot; manhwa lines</div></div>
       </div>
     </div>
+    <div class="sdiv"></div>
+    <div class="sec">
+      <div class="sec-h cyan">Technical Output</div>
+      <div id="techList">
+        <div class="srow" data-mode="COMIC"><div class="sdot"></div><div class="sname">COMIC BOOK</div><div class="sdesc">Sequential &middot; ink &middot; cross-hatch</div></div>
+        <div class="srow" data-mode="CINEMA"><div class="sdot"></div><div class="sname">CINEMA</div><div class="sdesc">35mm anamorphic &middot; film still</div></div>
+        <div class="srow" data-mode="VINTAGE"><div class="sdot"></div><div class="sname">VINTAGE PHOTO</div><div class="sdesc">Analog &middot; Kodak Portra &middot; retro</div></div>
+      </div>
+    </div>
   </div>
 
   <div class="tpanel" id="tab-params">
@@ -559,7 +568,10 @@ var MODES={
   F_CELNEURAL:{pre:"neural-precision cel-shaded illustration, impossible microscopic precision applied to flat cel-shade technique, quantum-level anime lineart",skin:"perfectly precise cel-shaded skin, neural-rendered flat color blocks with microscopic edge precision, absolute anatomical cel accuracy",suf:"cel-shade neural hybrid, impossible anime lineart precision, flat shadow technique at quantum detail resolution"},
   F_WEBTOONPHOTO:{pre:"photorealistic color grading on webtoon clean lines, Korean manhwa illustration meets photographic color accuracy, hyper-real manhwa",skin:"webtoon smooth clean skin with photorealistic color depth, manhwa complexion with photo-accurate light response and melanin",suf:"photo-real webtoon hybrid, Korean manhwa with photographic color quality, clean manhwa line art meets photorealism"},
   F_DARKPAINTER:{pre:"dark cinematic painterly render, noir atmosphere with digital oil painting technique, dark heroine painted masterpiece",skin:"chiaroscuro oil painting on skin, deep dramatic shadows with painterly brushstroke texture, noir palette with painterly depth",suf:"dark oil painting masterpiece, noir cinematic painterly quality, dramatic deep shadow with oil brushstroke visible"},
-  F_NEONWEBTOON:{pre:"neon cyberpunk webtoon illustration, Korean manhwa aesthetics fused with vibrant neon color palette, clean lines saturated cyber colors",skin:"webtoon smooth skin with neon cyberpunk color casting, saturated neon reflections on clean manhwa complexion",suf:"neon webtoon cyber aesthetic, vibrant neon palette on clean manhwa style, cyberpunk color with precise manhwa linework"}
+  F_NEONWEBTOON:{pre:"neon cyberpunk webtoon illustration, Korean manhwa aesthetics fused with vibrant neon color palette, clean lines saturated cyber colors",skin:"webtoon smooth skin with neon cyberpunk color casting, saturated neon reflections on clean manhwa complexion",suf:"neon webtoon cyber aesthetic, vibrant neon palette on clean manhwa style, cyberpunk color with precise manhwa linework"},
+  COMIC:{pre:"sequential comic book panel art, bold dynamic inking, Marvel DC professional comic book illustration, cross-hatch shading technique, graphic novel quality",skin:"comic book skin rendering, flat color blocks with cross-hatch shadow lines, ink contour definition, newsprint texture, halftone dot pattern on gradients",suf:"comic book page quality, dynamic panel composition, professional sequential art, printed comic aesthetic, bold inked outlines, CMYK color separation look"},
+  CINEMA:{pre:"cinematic film still, 35mm anamorphic cinematography, Academy Award production design, theatrical widescreen composition, Roger Deakins lighting style",skin:"cinematic skin under film lighting, natural subsurface scattering, realistic skin texture, film grain texture, warm tungsten key light quality",suf:"Arri Alexa 35mm color science, film grain, anamorphic lens flare, cinematic color grading, production still quality, theatrical release composition"},
+  VINTAGE:{pre:"vintage analog photography, medium format film, 1970s editorial photography, Kodak Portra 400 grain, retro color palette, soft focus vintage lens",skin:"vintage film skin rendering, warm sepia undertones, film grain on skin, soft focus analog lens quality, nostalgic warm color shift, faded highlights",suf:"vintage photo aesthetic, retro film grain, analog warmth, nostalgic color shift, medium format bokeh, 35mm film border, expired film light leak, archival print quality"}
 };
 
 var ML={
@@ -594,7 +606,10 @@ var QUALITY_DESC={
   F_CELNEURAL:"neural-precision cel-shading, anatomically accurate impossible detail, professional cel animation standard",
   F_WEBTOONPHOTO:"photorealistic manhwa quality, anatomically accurate webtoon character, professional manhwa illustration",
   F_DARKPAINTER:"dark painterly mature character, noir oil painting quality, anatomically accurate dark illustration",
-  F_NEONWEBTOON:"neon webtoon quality, anatomically accurate cyber-manhwa character, vibrant professional illustration"
+  F_NEONWEBTOON:"neon webtoon quality, anatomically accurate cyber-manhwa character, vibrant professional illustration",
+  COMIC:"comic book professional illustration, anatomically accurate sequential art, mature adult character proportions, inked panel quality standard",
+  CINEMA:"cinematically accurate anatomical proportions, film production quality, theatrical lighting accuracy, Arri Alexa professional standard",
+  VINTAGE:"anatomically accurate vintage photography, retro film quality, analog medium format professional, Kodak Portra color standard"
 };
 
 var S={
@@ -633,8 +648,9 @@ function mkParams(ov){
   var chaos=ov.chaos!==undefined?ov.chaos:S.chaos;
   var weird=ov.weird!==undefined?ov.weird:S.weird;
   var isPVC=(mode==="PVCRESIN"||mode==="F_ANIMERESIN"||mode==="F_NEURALPVC"||mode==="F_PVCREAL");
-  var isAnime=(mode==="ANIME"||mode==="SHONEN"||mode==="GYBLY"||mode==="F_CINEANIME"||mode==="CELSHADE"||mode==="WEBTOON"||mode==="PAINTERLY"||mode==="F_NEONWEBTOON"||mode==="F_WEBTOONPHOTO"||mode==="F_CELNEURAL");
-  var isHighQ=(mode==="NEURAL"||mode==="CGI3D"||mode==="F_ANIMECGI"||mode==="SCULPTED"||mode==="F_PAINTCGI"||mode==="F_SCULPTNOIR"||mode==="F_CELNEURAL");
+  var isAnime=(mode==="ANIME"||mode==="SHONEN"||mode==="GYBLY"||mode==="F_CINEANIME"||mode==="CELSHADE"||mode==="WEBTOON"||mode==="PAINTERLY"||mode==="F_NEONWEBTOON"||mode==="F_WEBTOONPHOTO"||mode==="F_CELNEURAL"||mode==="COMIC");
+  var isHighQ=(mode==="NEURAL"||mode==="CGI3D"||mode==="F_ANIMECGI"||mode==="SCULPTED"||mode==="F_PAINTCGI"||mode==="F_SCULPTNOIR"||mode==="F_CELNEURAL"||mode==="CINEMA"||mode==="VINTAGE");
+  var isVintage=(mode==="VINTAGE");
   var ar=isPVC?"--ar 2:3":"--ar 9:16";
   var p=ar;
   if(isAnime){p+=" --niji 6";}else{p+=" --v 8.1";}
