@@ -1,13 +1,4 @@
-KIMIFY MOTOR v4.0 — PWA
+# KIMIFY MOTOR v4.0
 
-Deploy:
-1. Upload this folder/ZIP to Render, Netlify, Vercel or GitHub Pages.
-2. Open the HTTPS URL on Android Chrome or iOS Safari.
-3. Android: Menu → Install app.
-4. iOS: Share → Add to Home Screen.
-
-Files:
-- index.html: original offline app with PWA tags injected
-- manifest.json: app install metadata
-- service-worker.js: offline cache layer
-- icon.svg: install icon
+Ultima actualizacion: 2026-06-20
+Modulos tecnicos: COMIC BOOK, CINEMA, VINTAGE PHOTO
